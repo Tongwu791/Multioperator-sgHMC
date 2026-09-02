@@ -1,28 +1,82 @@
 # Multioperator-sgHMC
 
-## 工作流程（本地开发 → GitHub → 服务器运行 → 拉取结果）
+基于 JAX 的多算子 DeepONet（feature 门控 + 硬约束 ansatz）教师-学生蒸馏实验代码：
+`teacher_model.ipynb` 训练宽教师（50000 步 MSE）并保存 `teacher_model_params.pkl`；
+`student_model_PI_{1,2,3}.ipynb` 分别对三个方程族做 KMeans(100→50) 压缩 + KD/物理残差微调 +
+t∈[0,0.02] 时间外推评估（含已知旧签名报错单元，见下）。
+
+## 权威运行环境（与 notebook `language_info` 一致，勿用旧文档的 3.10.12）
+
+服务器 fchpc（10.181.9.80，用户 wutong），conda 环境 **myjax**：
+
+- Python **3.9.19**（系统 python3.10.12 无 jax，不是运行环境）
+- jax **0.4.30** / jaxlib（GPU），torch 2.6.0+cu124，numpy 2.0.2，scipy 1.13.1
+- sklearn 1.6.1、tqdm 4.67.1、matplotlib 3.9.4、jupyter / nbconvert / ipykernel
+- 硬件：4× RTX 4090。notebook 内硬编码 `CUDA_VISIBLE_DEVICES`：teacher=1，PI_1=3，PI_2/3=2；
+  跑之前用 `nvidia-smi` 确认所需卡可用显存 ≥20GB，否则不要开跑。
+
+本地：Windows + Git。推送若报 Git-for-Windows 的 msys ssh/sh 管道错误
+（`couldn't create signal pipe, Win32 error 5`），改用：
+`$env:GIT_SSH = "C:\Windows\System32\OpenSSH\ssh.exe"` 后 `git push`。
+
+## 运行工作流（独立运行目录 + 数据只读复制）
+
+**数据/源码分离原则**：两份 `.mat` 数据只存服务器、不入 git；源数据目录
+（如 `~/ML/HBC-diffusion-reaction/`）与 scaffold 仓库一律**只读**，运行时只复制到独立运行目录。
 
 ```bash
-# 1. 本地修改代码后提交并推送
-git add -A && git commit -m "your message"
-git push
+# 1) 本地改代码 → 提交推送
+git add <改动的文件> && git commit -m "msg" && git push
 
-# 2. 服务器上拉取最新代码并运行
+# 2) 服务器：clone 到独立运行目录（不要直接在 scaffold/旧目录里跑）
 ssh myserver
-cd ~/Multioperator-sgHMC
-git pull
-# 运行你的程序，例如：python3 main.py
+mkdir -p ~/Multioperator-sgHMC-run
+git clone git@github.com:Tongwu791/Multioperator-sgHMC.git ~/Multioperator-sgHMC-run
+cd ~/Multioperator-sgHMC-run
 
-# 3. 服务器运行结束，把结果提交并推送
-git add -A && git commit -m "run results"
-git push
+# 3) 数据只读复制到仓库根（与 notebook 同目录，相对路径读取）
+cp ~/ML/HBC-diffusion-reaction/diffusion.mat ./
+cp ~/ML/HBC-diffusion-reaction/data_Ex.mat ./    # ≈296MB，注意磁盘
+# ⚠️ .mat 严禁 git add（data_Ex.mat 超 GitHub 100MB 上限）；复制后 sha256sum 核对，源目录保持只读
 
-# 4. 回到本地拉取结果
-git pull
+# 4) 运行（权威环境 myjax）
+conda activate myjax   # 或直接用 /home/wutong/.conda/envs/myjax/bin/python
 ```
 
-## 环境
+## 执行顺序与 teacher 严格门禁（防"假完成"覆盖 pkl）
 
-- 本地：Windows + Git 2.54
-- 服务器：fchpc (10.181.9.80)，用户 wutong，Python 3.10.12
-- 远程：https://github.com/Tongwu791/Multioperator-sgHMC
+```bash
+PY=/home/wutong/.conda/envs/myjax/bin/python
+
+# teacher 必须最先，且【不加 --allow-errors】：
+#   训练失败（如 GPU OOM）会响亮失败退出，杜绝"几十秒假完成"、
+#   杜绝用未训练参数覆盖 teacher_model_params.pkl
+$PY -m jupyter nbconvert --to notebook --execute --inplace \
+    --ExecutePreprocessor.kernel_name=myjax teacher_model.ipynb
+
+# teacher 成功（50000 步，RTX 4090 约 2m45s）后再依次跑学生（可 --allow-errors 容忍已知无害报错单元）
+for nb in student_model_PI_1.ipynb student_model_PI_2.ipynb student_model_PI_3.ipynb; do
+  $PY -m jupyter nbconvert --to notebook --execute --inplace \
+      --ExecutePreprocessor.kernel_name=myjax --allow-errors "$nb"
+done
+```
+
+- 任何一步失败即停并保留日志；典型全流程约 7 分钟（teacher ~2m45s + 学生各 ~1m30s）。
+- teacher 训练成功会重写 `teacher_model_params.pkl`（完全确定性，与提交版逐字节一致；
+  黄金哈希 `0e97e5de132340f8d0ea26f32b4dd9c3a4e28f4d2951871543a9331aba08cbf7`）。
+- 若怀疑 pkl 被污染：先备份 `cp teacher_model_params.pkl teacher_model_params.orig.pkl`（运行前做一次），
+  出错时从 `.orig.pkl` 还原。
+
+## 已知无害报错单元（旧签名遗留，不影响训练与误差输出）
+
+- teacher：cell 14/15 —— `TypeError: operator_net() missing 2 required positional arguments: 'x' and 'w'`
+- 各 student：cell 14 —— `AttributeError: 'Student_model' object has no attribute 'w'`；
+  cell 17 —— `AttributeError: ... has no attribute 'mean_grad_log'`
+- 教师域内 [0,0.01] 相对误差（同口径，可由独立脚本复算）：u_1 ≈ 0.44%、
+  u_2 ≈ 1.20%、u_3 ≈ 0.59%；时间外推 [0,0.02] 下学生远优于教师（结果见各 notebook cell 12 输出）。
+
+## 结果拉回与提交
+
+- 从服务器运行目录拉回**已执行态 notebook**（含图输出）与 `results/` 制品；**不要拉取 `.mat`**。
+- 本仓库 `.gitignore` 忽略 `*.log`；如需提交 `results/run_all.log` 请用 `git add -f`。
+- 图表/日志等运行制品建议放 `results/` 并入库（供复现/汇报）。
