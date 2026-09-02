@@ -1,0 +1,57 @@
+ALL-DONE 2026-09-02 17:08:31
+--- per-notebook check ---
+====================== teacher_model.ipynb ======================
+last_execution_count: 16
+errored_cells: [(14, 'TypeError', "operator_net() missing 2 required positional arguments: 'x' and 'w'"), (15, 'TypeError', "operator_net() missing 2 required positional arguments: 'x' and 'w'")]
+eval_outputs:
+  cell 13 -> /tmp/ipykernel_637574/2539401650.py:7: RuntimeWarning: More than 20 figures have been opened. Figures created through the pyplot interface (`matplotlib.pyplot.figure`) are retained until explicitly closed and may consume too much memory. (To control this warning, see the rcParam `figure.max_open_warning`). Consider using `matplotlib.pyplot.close()`. |   plt.figure(figsize = (18, 5)) |  | 0.004418633 |  | <Figure size 1800x500 with 6 Axes> | <Figure size 1800x500 with 6 Axes> | <Figure size 1800x500 with 6 Axes> | <Figure size 1800x500 with 6 Axes> | <Figure size 1800x500 with 6 Axes> | <Figure size 1800x500 with 6 Axes> | <Figure size 1800x500 with 6 Axes> | <Figure size 1800x500 with 6 Axes> | <Figure size 1800x500 with 6 Axes> | <Figure size 1800x500 with 6 Axes> | <Figure size 1800x500 with 6 Axes> | <Figure size 1800
+====================== student_model_PI_1.ipynb ======================
+last_execution_count: 19
+errored_cells: [(14, 'AttributeError', "'Student_model' object has no attribute 'w'"), (17, 'AttributeError', "'Student_model' object has no attribute 'mean_grad_log'")]
+eval_outputs:
+  cell 12 -> 0.01812612 | 0.35407576 |  | <Figure size 1800x1200 with 10 Axes>
+====================== student_model_PI_2.ipynb ======================
+last_execution_count: 19
+errored_cells: [(14, 'AttributeError', "'Student_model' object has no attribute 'w'"), (17, 'AttributeError', "'Student_model' object has no attribute 'mean_grad_log'")]
+eval_outputs:
+  cell 12 -> 0.04797718 | 0.37238586 |  | <Figure size 1800x1200 with 10 Axes>
+====================== student_model_PI_3.ipynb ======================
+last_execution_count: 19
+errored_cells: [(14, 'AttributeError', "'Student_model' object has no attribute 'w'"), (17, 'AttributeError', "'Student_model' object has no attribute 'mean_grad_log'")]
+eval_outputs:
+  cell 12 -> 0.028128074 | 0.3611811 |  | <Figure size 1800x1200 with 10 Axes>
+--- run_all.log tail ---
+--- [1] teacher_model.ipynb (executed fully; STRICT post-check below; --allow-errors only to persist outputs for diagnosis) ---
+=== START teacher 2026-09-02 17:00:31 ===
+[NbConvertApp] Converting notebook teacher_model.ipynb to notebook
+[NbConvertApp] Writing 2820263 bytes to teacher_model.ipynb
+=== END teacher rc=0 2026-09-02 17:03:14 ===
+-- teacher gate (strict verification) --
+OK train_idx=6 max_ex=16 known_errored={14: ['TypeError'], 15: ['TypeError']}
+TEACHER-GATE: PASS -> continue
+0e97e5de132340f8d0ea26f32b4dd9c3a4e28f4d2951871543a9331aba08cbf7  teacher_model_params.pkl
+--- [run] student_model_PI_1.ipynb (allow-errors for known cells) ---
+=== START student_model_PI_1.ipynb 2026-09-02 17:03:14 ===
+[NbConvertApp] Converting notebook student_model_PI_1.ipynb to notebook
+[NbConvertApp] Writing 416460 bytes to student_model_PI_1.ipynb
+=== END student_model_PI_1.ipynb rc=0 2026-09-02 17:04:39 ===
+--- [run] student_model_PI_2.ipynb (allow-errors for known cells) ---
+=== START student_model_PI_2.ipynb 2026-09-02 17:04:39 ===
+[NbConvertApp] Converting notebook student_model_PI_2.ipynb to notebook
+[NbConvertApp] Writing 392034 bytes to student_model_PI_2.ipynb
+=== END student_model_PI_2.ipynb rc=0 2026-09-02 17:06:11 ===
+--- [run] student_model_PI_3.ipynb (allow-errors for known cells) ---
+=== START student_model_PI_3.ipynb 2026-09-02 17:06:11 ===
+[NbConvertApp] Converting notebook student_model_PI_3.ipynb to notebook
+[NbConvertApp] Writing 423600 bytes to student_model_PI_3.ipynb
+=== END student_model_PI_3.ipynb rc=0 2026-09-02 17:07:42 ===
+=== ALL DONE 2026-09-02 17:07:42 ===
+--- artifacts ---
+-rw-rw-r-- 1 wutong wutong  17960  9月  2 17:02 loss_decay.png
+-rw-rw-r-- 1 wutong wutong  19663  9月  2 17:07 loss_Student.png
+-rw-rw-r-- 1 wutong wutong   2564  9月  2 16:36 run_all.failed_20260902_1634.log
+-rw-rw-r-- 1 wutong wutong   1829  9月  2 17:07 run_all.log
+-rw-rw-r-- 1 wutong wutong      0  9月  2 16:34 run_monitor.failed_20260902_1634.log
+-rw-rw-r-- 1 wutong wutong      0  9月  2 17:00 run_monitor.log
+-rw-rw-r-- 1 wutong wutong 764373  9月  2 16:31 teacher_model_params.orig.pkl
+-rw-rw-r-- 1 wutong wutong 764373  9月  2 17:02 teacher_model_params.pkl
