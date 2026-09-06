@@ -1,0 +1,29 @@
+d=45500
+cached KD MAP loaded
+KD MAP ready  kd_rmse=0.0265
+MASS q01/50/99=[7.03, 631.566, 100000.0]
+cached full chains loaded (4 chains x 300)
+FULL DIAG(subset): Rhat min=1.017 max=5.877 ESS min=10.0 med=14.0 samples=300
+EVAL rows=3528
+MAP-KD       in[0,.009]      PICP90=0.110 PICP95=0.111 MPIWn=0.0006 relEr_mean=0.0662 relL2=0.0201
+MAP-KD       bound[.009,.011] PICP90=0.086 PICP95=0.089 MPIWn=0.0006 relEr_mean=0.0393 relL2=0.0510
+MAP-KD       extrap(.011,.02] PICP90=0.060 PICP95=0.060 MPIWn=0.0006 relEr_mean=0.2705 relL2=0.3593
+sgHMC-KD     in[0,.009]      PICP90=0.861 PICP95=0.887 MPIWn=1.9973 relEr_mean=0.8132 relL2=0.1735
+sgHMC-KD     bound[.009,.011] PICP90=0.949 PICP95=0.973 MPIWn=4.6040 relEr_mean=0.4556 relL2=0.3366
+sgHMC-KD     extrap(.011,.02] PICP90=0.899 PICP95=0.930 MPIWn=7.0620 relEr_mean=0.6096 relL2=0.6240
+Laplace-KD   in[0,.009]      PICP90=0.921 PICP95=0.921 MPIWn=24.4979 relEr_mean=1.1598 relL2=0.2625
+Laplace-KD   bound[.009,.011] PICP90=0.985 PICP95=0.985 MPIWn=57.0086 relEr_mean=0.7359 relL2=0.5160
+Laplace-KD   extrap(.011,.02] PICP90=0.964 PICP95=0.964 MPIWn=86.6710 relEr_mean=0.8976 relL2=0.8343
+Laplace diag: var median=2.00e-02 p99=2.00e-02
+  mc-warm it=0
+  mc-warm it=2000
+  mc-warm it=4000
+MCdrop-KD    in[0,.009]      PICP90=0.687 PICP95=0.717 MPIWn=0.6801 relEr_mean=0.3404 relL2=0.1001
+MCdrop-KD    bound[.009,.011] PICP90=0.866 PICP95=0.896 MPIWn=1.5699 relEr_mean=0.2045 relL2=0.1716
+MCdrop-KD    extrap(.011,.02] PICP90=0.702 PICP95=0.764 MPIWn=2.3640 relEr_mean=0.3745 relL2=0.4362
+== res-sensitivity scan (w_res) ==
+w_res=0.00 relL2 all=0.2322 in=0.0219 extrap=0.3415
+w_res=0.01 relL2 all=0.0179 in=0.0117 extrap=0.0231
+w_res=0.10 relL2 all=0.0157 in=0.0115 extrap=0.0196
+w_res=1.00 relL2 all=0.0207 in=0.0138 extrap=0.0266
+PI1-KD-DONE total=112s

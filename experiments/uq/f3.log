@@ -1,0 +1,54 @@
+  it=0
+  it=2500
+PI_3 map done
+  it=0
+  it=2500
+PI_3 ens seed 0 done (50s)
+  it=0
+  it=2500
+PI_3 ens seed 1 done (67s)
+  it=0
+  it=2500
+PI_3 ens seed 2 done (82s)
+  it=0
+  it=2500
+PI_3 ens seed 3 done (97s)
+  it=0
+  it=2500
+PI_3 ens seed 4 done (115s)
+  mc it=0
+  mc it=2500
+PI_3 mc done
+PI_3 MAP  in    relL2=0.0258 PICP90=0.110 PICP95=0.111 ECE=0.633 MPIWn=0.0005
+PI_3 MAP  bound relL2=0.0489 PICP90=0.080 PICP95=0.080 ECE=0.661 MPIWn=0.0005
+PI_3 MAP  ext   relL2=0.0804 PICP90=0.060 PICP95=0.060 ECE=0.682 MPIWn=0.0005
+PI_3 ens5 in    relL2=0.0127 PICP90=0.556 PICP95=0.618 ECE=0.294 MPIWn=0.0641
+PI_3 ens5 bound relL2=0.0198 PICP90=0.699 PICP95=0.753 ECE=0.183 MPIWn=0.1413
+PI_3 ens5 ext   relL2=0.0344 PICP90=0.702 PICP95=0.743 ECE=0.192 MPIWn=0.2217
+PI_3 MC   in    relL2=0.0190 PICP90=0.112 PICP95=0.112 ECE=0.631 MPIWn=0.0006
+PI_3 MC   bound relL2=0.0200 PICP90=0.080 PICP95=0.080 ECE=0.661 MPIWn=0.0005
+PI_3 MC   ext   relL2=0.0296 PICP90=0.062 PICP95=0.062 ECE=0.681 MPIWn=0.0006
+PI_3 sigma(t) ens@x1:
+  t=0.000 sd=0.0000
+  t=0.001 sd=0.0027
+  t=0.002 sd=0.0040
+  t=0.003 sd=0.0059
+  t=0.004 sd=0.0071
+  t=0.005 sd=0.0101
+  t=0.006 sd=0.0128
+  t=0.007 sd=0.0166
+  t=0.008 sd=0.0196
+  t=0.009 sd=0.0243
+  t=0.010 sd=0.0265
+  t=0.011 sd=0.0327
+  t=0.012 sd=0.0337
+  t=0.013 sd=0.0378
+  t=0.014 sd=0.0404
+  t=0.015 sd=0.0450
+  t=0.016 sd=0.0495
+  t=0.017 sd=0.0524
+  t=0.018 sd=0.0548
+  t=0.019 sd=0.0586
+  t=0.020 sd=0.0630
+PNG /home/wutong/Multioperator-sgHMC-run/student_unified/fam3_sigma.png
+PI_3-DONE 145s

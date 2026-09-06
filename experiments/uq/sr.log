@@ -1,0 +1,23 @@
+MAP loaded (6.1s)
+D: weight var sum=3.509e+02  participation(weights)=23332.3  p99/med var=3.04e-02/5.18e-03
+D: function variance (rows) per band mean sd: in=0.207 bound=0.473 ext=0.723  (row-sd med per band)
+D: 24 random dirs: median weight-spread s=8.30e-02 ; median sensitivity |Ju|row=0.280 ; typical per-direction output sd ~0.029 ; function-sd(rows in-band mean)=0.207/0.473/0.723
+D: GGN(40 rows) top-1=4.607e+05 top-1/trace=0.644  (low-rank concentration proxy)
+== A sweep ==
+A[base] xnorm med=39.03 max=41.48 Rhat max=3.96 ESS med=7
+A[base] metrics:
+base in relL2=0.1071 PICP90=0.860 MPIWn=1.4150
+base bound relL2=0.1500 PICP90=0.982 MPIWn=3.0531
+base ext relL2=0.3412 PICP90=0.960 MPIWn=4.8618
+A[lam200-sig.07] xnorm med=35.69 max=36.51 Rhat max=2.88 ESS med=7
+A[lam200-sig.07] metrics:
+lam200-sig.07 in relL2=0.0906 PICP90=0.893 MPIWn=1.3121
+lam200-sig.07 bound relL2=0.0829 PICP90=0.982 MPIWn=2.6677
+lam200-sig.07 ext relL2=0.1922 PICP90=0.960 MPIWn=4.4218
+A[lam500-sig.055] xnorm med=35.08 max=35.38 Rhat max=1.77 ESS med=9
+A[lam500-sig.055] metrics:
+lam500-sig.055 in relL2=0.0399 PICP90=0.908 MPIWn=1.1154
+lam500-sig.055 bound relL2=0.0385 PICP90=0.982 MPIWn=2.3457
+lam500-sig.055 ext relL2=0.0889 PICP90=0.960 MPIWn=4.0874
+BEST-SETTING: lamc=500 sigk=0.003 (tag=lam500-sig.055)
+SHRINK-ROUND-DONE total=577s

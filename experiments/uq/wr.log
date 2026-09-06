@@ -1,0 +1,136 @@
+d=45500
+  map it=0 kd=0.4914 res=198.17
+  map it=1000 kd=0.0716 res=32.68
+  map it=2000 kd=0.0209 res=12.72
+MAP ready kd=0.0154 res=10.00 (32s)
+MASS q01/50/99=[3.971, 264.206, 100000.0]
+  chain step 0 h=0.0001 gradnorm=1.147e+01 xnorm=3.461e+01
+  chain step 2000 h=0.0002 gradnorm=5.836e+02 xnorm=3.505e+01
+  chain step 2999 h=0.0002 gradnorm=7.333e+02 xnorm=3.561e+01
+  chain step 0 h=0.0001 gradnorm=1.009e+01 xnorm=3.461e+01
+  chain step 2000 h=0.0002 gradnorm=4.393e+02 xnorm=3.501e+01
+  chain step 2999 h=0.0002 gradnorm=5.879e+02 xnorm=3.561e+01
+SHORT 2x3000: xnorm med=34.91 max=35.61 (MAP=34.61) stable=True
+  chain step 0 h=0.0001 gradnorm=1.082e+01 xnorm=3.461e+01
+  chain step 2000 h=0.0002 gradnorm=6.516e+02 xnorm=3.502e+01
+  chain step 4000 h=0.0002 gradnorm=6.501e+02 xnorm=3.625e+01
+  chain step 6000 h=0.0002 gradnorm=8.976e+02 xnorm=3.741e+01
+  chain step 7999 h=0.0002 gradnorm=8.696e+02 xnorm=3.826e+01
+  chain step 0 h=0.0001 gradnorm=9.563e+00 xnorm=3.461e+01
+  chain step 2000 h=0.0002 gradnorm=5.023e+02 xnorm=3.500e+01
+  chain step 4000 h=0.0002 gradnorm=5.832e+02 xnorm=3.619e+01
+  chain step 6000 h=0.0002 gradnorm=9.101e+02 xnorm=3.730e+01
+  chain step 7999 h=0.0002 gradnorm=1.055e+03 xnorm=3.817e+01
+  chain step 0 h=0.0001 gradnorm=9.988e+00 xnorm=3.461e+01
+  chain step 2000 h=0.0002 gradnorm=5.944e+02 xnorm=3.501e+01
+  chain step 4000 h=0.0002 gradnorm=8.385e+02 xnorm=3.625e+01
+  chain step 6000 h=0.0002 gradnorm=8.400e+02 xnorm=3.739e+01
+  chain step 7999 h=0.0002 gradnorm=8.313e+02 xnorm=3.827e+01
+  chain step 0 h=0.0001 gradnorm=1.045e+01 xnorm=3.461e+01
+  chain step 2000 h=0.0002 gradnorm=6.774e+02 xnorm=3.501e+01
+  chain step 4000 h=0.0002 gradnorm=5.681e+02 xnorm=3.615e+01
+  chain step 6000 h=0.0002 gradnorm=8.216e+02 xnorm=3.730e+01
+  chain step 7999 h=0.0002 gradnorm=1.339e+03 xnorm=3.828e+01
+DIAG(subset): Rhat min=1.007 max=5.124 ESS min=9.7 med=12.6
+Rhat>1.1 -> extend to 30k
+  chain step 0 h=0.0001 gradnorm=1.162e+01 xnorm=3.461e+01
+  chain step 2000 h=0.0002 gradnorm=8.035e+02 xnorm=3.503e+01
+  chain step 4000 h=0.0002 gradnorm=1.393e+03 xnorm=3.632e+01
+  chain step 6000 h=0.0002 gradnorm=8.434e+02 xnorm=3.747e+01
+  chain step 8000 h=0.0002 gradnorm=9.722e+02 xnorm=3.832e+01
+  chain step 10000 h=0.0002 gradnorm=1.281e+03 xnorm=3.902e+01
+  chain step 12000 h=0.0002 gradnorm=9.915e+02 xnorm=3.956e+01
+  chain step 14000 h=0.0002 gradnorm=1.170e+03 xnorm=3.989e+01
+  chain step 16000 h=0.0002 gradnorm=1.380e+03 xnorm=4.009e+01
+  chain step 18000 h=0.0002 gradnorm=1.351e+03 xnorm=4.041e+01
+  chain step 20000 h=0.0002 gradnorm=1.223e+03 xnorm=4.069e+01
+  chain step 22000 h=0.0002 gradnorm=1.309e+03 xnorm=4.097e+01
+  chain step 24000 h=0.0002 gradnorm=1.511e+03 xnorm=4.120e+01
+  chain step 26000 h=0.0002 gradnorm=1.186e+03 xnorm=4.136e+01
+  chain step 28000 h=0.0002 gradnorm=1.813e+03 xnorm=4.158e+01
+  chain step 29999 h=0.0002 gradnorm=1.275e+03 xnorm=4.172e+01
+  chain step 0 h=0.0001 gradnorm=9.513e+00 xnorm=3.461e+01
+  chain step 2000 h=0.0002 gradnorm=5.959e+02 xnorm=3.500e+01
+  chain step 4000 h=0.0002 gradnorm=7.767e+02 xnorm=3.616e+01
+  chain step 6000 h=0.0002 gradnorm=1.083e+03 xnorm=3.734e+01
+  chain step 8000 h=0.0002 gradnorm=1.006e+03 xnorm=3.824e+01
+  chain step 10000 h=0.0002 gradnorm=9.158e+02 xnorm=3.888e+01
+  chain step 12000 h=0.0002 gradnorm=1.001e+03 xnorm=3.940e+01
+  chain step 14000 h=0.0002 gradnorm=1.187e+03 xnorm=3.981e+01
+  chain step 16000 h=0.0002 gradnorm=1.136e+03 xnorm=4.016e+01
+  chain step 18000 h=0.0002 gradnorm=1.251e+03 xnorm=4.051e+01
+  chain step 20000 h=0.0002 gradnorm=1.205e+03 xnorm=4.088e+01
+  chain step 22000 h=0.0002 gradnorm=1.287e+03 xnorm=4.106e+01
+  chain step 24000 h=0.0002 gradnorm=1.174e+03 xnorm=4.127e+01
+  chain step 26000 h=0.0002 gradnorm=1.379e+03 xnorm=4.145e+01
+  chain step 28000 h=0.0002 gradnorm=1.386e+03 xnorm=4.160e+01
+  chain step 29999 h=0.0002 gradnorm=1.376e+03 xnorm=4.170e+01
+  chain step 0 h=0.0001 gradnorm=9.810e+00 xnorm=3.461e+01
+  chain step 2000 h=0.0002 gradnorm=4.626e+02 xnorm=3.503e+01
+  chain step 4000 h=0.0002 gradnorm=6.854e+02 xnorm=3.623e+01
+  chain step 6000 h=0.0002 gradnorm=8.374e+02 xnorm=3.733e+01
+  chain step 8000 h=0.0002 gradnorm=1.194e+03 xnorm=3.824e+01
+  chain step 10000 h=0.0002 gradnorm=1.219e+03 xnorm=3.893e+01
+  chain step 12000 h=0.0002 gradnorm=1.086e+03 xnorm=3.949e+01
+  chain step 14000 h=0.0002 gradnorm=1.131e+03 xnorm=3.997e+01
+  chain step 16000 h=0.0002 gradnorm=1.117e+03 xnorm=4.039e+01
+  chain step 18000 h=0.0002 gradnorm=1.275e+03 xnorm=4.072e+01
+  chain step 20000 h=0.0002 gradnorm=1.118e+03 xnorm=4.099e+01
+  chain step 22000 h=0.0002 gradnorm=1.471e+03 xnorm=4.110e+01
+  chain step 24000 h=0.0002 gradnorm=1.263e+03 xnorm=4.135e+01
+  chain step 26000 h=0.0002 gradnorm=1.458e+03 xnorm=4.153e+01
+  chain step 28000 h=0.0002 gradnorm=1.367e+03 xnorm=4.171e+01
+  chain step 29999 h=0.0002 gradnorm=1.427e+03 xnorm=4.191e+01
+  chain step 0 h=0.0001 gradnorm=1.000e+01 xnorm=3.461e+01
+  chain step 2000 h=0.0002 gradnorm=1.447e+03 xnorm=3.500e+01
+  chain step 4000 h=0.0002 gradnorm=1.039e+03 xnorm=3.619e+01
+  chain step 6000 h=0.0002 gradnorm=7.796e+02 xnorm=3.735e+01
+  chain step 8000 h=0.0002 gradnorm=8.346e+02 xnorm=3.822e+01
+  chain step 10000 h=0.0002 gradnorm=1.202e+03 xnorm=3.887e+01
+  chain step 12000 h=0.0002 gradnorm=1.474e+03 xnorm=3.936e+01
+  chain step 14000 h=0.0002 gradnorm=1.161e+03 xnorm=3.982e+01
+  chain step 16000 h=0.0002 gradnorm=1.054e+03 xnorm=4.018e+01
+  chain step 18000 h=0.0002 gradnorm=1.116e+03 xnorm=4.046e+01
+  chain step 20000 h=0.0002 gradnorm=1.345e+03 xnorm=4.079e+01
+  chain step 22000 h=0.0002 gradnorm=1.195e+03 xnorm=4.110e+01
+  chain step 24000 h=0.0002 gradnorm=1.311e+03 xnorm=4.123e+01
+  chain step 26000 h=0.0002 gradnorm=1.184e+03 xnorm=4.140e+01
+  chain step 28000 h=0.0002 gradnorm=1.214e+03 xnorm=4.162e+01
+  chain step 29999 h=0.0002 gradnorm=1.382e+03 xnorm=4.189e+01
+DIAG2: Rhat min=1.006 max=4.007 ESS min=10.7 med=15.9
+EVAL rows=3528
+MAP-wr.1   in[0,.009]      PICP90=0.115 PICP95=0.117 ECE=0.628 MPIWn=0.0006 relL2=0.0131
+MAP-wr.1   bound[.009,.011] PICP90=0.080 PICP95=0.080 ECE=0.661 MPIWn=0.0005 relL2=0.0162
+MAP-wr.1   extrap(.011,.02] PICP90=0.064 PICP95=0.064 ECE=0.679 MPIWn=0.0006 relL2=0.0251
+sgHMC-wr.1 in[0,.009]      PICP90=0.836 PICP95=0.868 ECE=0.038 MPIWn=1.7206 relL2=0.1744
+sgHMC-wr.1 bound[.009,.011] PICP90=0.938 PICP95=0.976 ECE=0.070 MPIWn=3.9461 relL2=0.3388
+sgHMC-wr.1 extrap(.011,.02] PICP90=0.864 PICP95=0.917 ECE=0.018 MPIWn=6.0333 relL2=0.6271
+ensemble5* in[0,.009]      PICP90=0.263 PICP95=0.311 ECE=0.518 MPIWn=0.0302 relL2=0.0163
+ensemble5* bound[.009,.011] PICP90=0.208 PICP95=0.295 ECE=0.566 MPIWn=0.0764 relL2=0.0345
+ensemble5* extrap(.011,.02] PICP90=0.238 PICP95=0.300 ECE=0.551 MPIWn=0.1256 relL2=0.0546
+MCdropKD*  in[0,.009]      PICP90=0.687 PICP95=0.717 ECE=0.137 MPIWn=0.6801 relL2=0.1001
+MCdropKD*  bound[.009,.011] PICP90=0.866 PICP95=0.896 ECE=0.035 MPIWn=1.5699 relL2=0.1716
+MCdropKD*  extrap(.011,.02] PICP90=0.702 PICP95=0.764 ECE=0.150 MPIWn=2.3640 relL2=0.4362
+sigma(t)@x=1 sgHMC (t, sd):
+t=0.000 sd=0.0000
+t=0.001 sd=0.0571
+t=0.002 sd=0.1132
+t=0.003 sd=0.1684
+t=0.004 sd=0.2231
+t=0.005 sd=0.2774
+t=0.006 sd=0.3314
+t=0.007 sd=0.3855
+t=0.008 sd=0.4398
+t=0.009 sd=0.4946
+t=0.010 sd=0.5497
+t=0.011 sd=0.6056
+t=0.012 sd=0.6621
+t=0.013 sd=0.7195
+t=0.014 sd=0.7783
+t=0.015 sd=0.8380
+t=0.016 sd=0.8989
+t=0.017 sd=0.9613
+t=0.018 sd=1.0249
+t=0.019 sd=1.0897
+t=0.020 sd=1.1563
+PI1-WR01-DONE total=4584s
