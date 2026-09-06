@@ -1,5 +1,7 @@
 # Multioperator-sgHMC
 
+> **命名说明（重要）**：仓库名中的 “sgHMC” 反映项目**原始研究意图**——用随机梯度哈密顿蒙特卡洛（sgHMC，Chen-Fox-Guestrin 2014 思路）对算子网络参数做贝叶斯后验采样。经本仓库实证（见 `experiments/` 与日志），**参数空间 sgHMC 在深度过参网络上混合不可行**：即使对角质量预条件 + 收缩先验（λc=500、σ_k=0.055）也仅将 R-hat max 从 ~5 降到 ~3.3（超 1.1 维度占比 ~53%），后验均值显著偏离 MAP。因此**当前交付的 UQ 方法为 aligned（w_res=0.1）deep ensemble-5**（三族 σ(t) 越界增长一致、点精度不劣于 MAP），sgHMC 标记为 research-open（不作为主采样方法）。可复现路径：`experiments/uq/`（脚本 + npz + 图 + 日志）+ 下方权威环境与运行工作流。
+
 基于 JAX 的多算子 DeepONet（feature 门控 + 硬约束 ansatz）教师-学生蒸馏实验代码：
 `teacher_model.ipynb` 训练宽教师（50000 步 MSE）并保存 `teacher_model_params.pkl`；
 `student_model_PI_{1,2,3}.ipynb` 分别对三个方程族做 KMeans(100→50) 压缩 + KD/物理残差微调 +
