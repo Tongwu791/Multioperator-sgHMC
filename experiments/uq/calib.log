@@ -1,0 +1,22 @@
+calibrate_temp.py ¡ª domain temperature-scaling calibration (in-sample, t<=0.01)
+data: fam{1,2,3}_wr01_uq.npz (commit 3024c1e); z-quantiles hardcoded (ppf(0.5+lev/2))
+criterion: smallest s on grid [1,12]/0.01 with aggregated in-domain PICP90 >= 0.900
+
+PI_1  s_doc=3.97 (v0.7 table)   s_cal=4.22 (reproduced criterion, diff +0.25)
+  cal-band(t<=0.01) PICP90: @s_doc=0.896 ECE=0.103 | @s_cal=0.901  (v0.7 table records 0.900)
+  in    uncal PICP90=0.545 ECE=0.280 | cal@s_doc PICP90=0.886 PICP95=0.900 ECE=0.097 | cal@s_cal PICP90=0.891 ECE=0.105 | MPIWn(uncal)=0.0411
+  bound uncal PICP90=0.738 ECE=0.129 | cal@s_doc PICP90=0.982 PICP95=0.985 ECE=0.200 | cal@s_cal PICP90=0.985 ECE=0.206 | MPIWn(uncal)=0.1010
+  ext   uncal PICP90=0.708 ECE=0.142 | cal@s_doc PICP90=0.962 PICP95=0.963 ECE=0.177 | cal@s_cal PICP90=0.962 ECE=0.183 | MPIWn(uncal)=0.1615
+
+PI_2  s_doc=6.57 (v0.7 table)   s_cal=6.89 (reproduced criterion, diff +0.32)
+  cal-band(t<=0.01) PICP90: @s_doc=0.897 ECE=0.097 | @s_cal=0.900  (v0.7 table records 0.900)
+  in    uncal PICP90=0.438 ECE=0.378 | cal@s_doc PICP90=0.887 PICP95=0.900 ECE=0.092 | cal@s_cal PICP90=0.892 ECE=0.099 | MPIWn(uncal)=0.0671
+  bound uncal PICP90=0.568 ECE=0.259 | cal@s_doc PICP90=0.970 PICP95=0.979 ECE=0.178 | cal@s_cal PICP90=0.970 ECE=0.186 | MPIWn(uncal)=0.1567
+  ext   uncal PICP90=0.510 ECE=0.334 | cal@s_doc PICP90=0.941 PICP95=0.950 ECE=0.145 | cal@s_cal PICP90=0.943 ECE=0.152 | MPIWn(uncal)=0.2509
+
+PI_3  s_doc=4.89 (v0.7 table)   s_cal=5.22 (reproduced criterion, diff +0.33)
+  cal-band(t<=0.01) PICP90: @s_doc=0.895 ECE=0.114 | @s_cal=0.900  (v0.7 table records 0.900)
+  in    uncal PICP90=0.556 ECE=0.294 | cal@s_doc PICP90=0.887 PICP95=0.901 ECE=0.111 | cal@s_cal PICP90=0.892 ECE=0.116 | MPIWn(uncal)=0.0641
+  bound uncal PICP90=0.699 ECE=0.183 | cal@s_doc PICP90=0.964 PICP95=0.970 ECE=0.178 | cal@s_cal PICP90=0.967 ECE=0.184 | MPIWn(uncal)=0.1413
+  ext   uncal PICP90=0.702 ECE=0.192 | cal@s_doc PICP90=0.946 PICP95=0.958 ECE=0.164 | cal@s_cal PICP90=0.950 ECE=0.172 | MPIWn(uncal)=0.2217
+
