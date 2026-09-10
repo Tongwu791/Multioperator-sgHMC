@@ -1,0 +1,8 @@
+== stage2: bigger h / longer L ==
+h=5.0e-04 L=200  L*h=0.1000  dH=+2.698e-02 acc=1 xnorm 34.88->39.92 drift=+5.043 div=False
+h=5.0e-04 L=400  L*h=0.2000  dH=+6.751e-02 acc=1 xnorm 34.88->45.51 drift=+10.632 div=False
+h=1.0e-03 L=200  L*h=0.2000  dH=+2.704e-01 acc=1 xnorm 34.88->45.87 drift=+10.993 div=False
+h=1.0e-03 L=400  L*h=0.4000  dH=+2.747e-02 acc=1 xnorm 34.88->36.07 drift=+1.197 div=False
+h=2.0e-03 L=200  L*h=0.4000  dH=+1.295e-01 acc=1 xnorm 34.88->36.06 drift=+1.186 div=False
+h=2.0e-03 L=400  L*h=0.8000  dH=+4.537e-01 acc=0 xnorm 34.88->39.05 drift=+4.172 div=False
+VH2-DONE 154s

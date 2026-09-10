@@ -1,0 +1,24 @@
+FULLBATCH_GRAD_SEC=0.0037  (compile+3 runs)
+budget ~900s -> max leapfrog steps ~240407
+L= 50 h=1.0e-05 R=2 acc=1.00 dH=-2.128e-03 xnorm 34.88->34.88 drift=-0.00 div=False
+L= 50 h=5.0e-05 R=2 acc=1.00 dH=-8.056e-04 xnorm 34.88->34.89 drift=+0.01 div=False
+L= 50 h=1.5e-04 R=2 acc=1.00 dH=+6.229e-03 xnorm 34.89->35.05 drift=+0.16 div=False
+L=100 h=1.0e-05 R=2 acc=1.00 dH=+1.028e-02 xnorm 35.05->35.05 drift=+0.00 div=False
+L=100 h=5.0e-05 R=2 acc=1.00 dH=-1.688e-02 xnorm 35.05->35.10 drift=+0.05 div=False
+L=100 h=1.5e-04 R=2 acc=1.00 dH=+2.502e-03 xnorm 35.10->35.61 drift=+0.51 div=False
+L=200 h=1.0e-05 R=1 acc=1.00 dH=+1.221e-02 xnorm 35.61->35.61 drift=+0.00 div=False
+L=200 h=5.0e-05 R=1 acc=1.00 dH=-7.080e-03 xnorm 35.61->35.66 drift=+0.05 div=False
+L=200 h=1.5e-04 R=1 acc=1.00 dH=-1.172e-02 xnorm 35.66->36.20 drift=+0.53 div=False
+used leapfrog steps=1500, wall=198s
+== extrapolation ==
+L= 50 h=1.0e-05 acc=1.00 -> per-sample 0.19s ; 4chains x 200 samples = 0.04 h
+L= 50 h=5.0e-05 acc=1.00 -> per-sample 0.19s ; 4chains x 200 samples = 0.04 h
+L= 50 h=1.5e-04 acc=1.00 -> per-sample 0.19s ; 4chains x 200 samples = 0.04 h
+L=100 h=1.0e-05 acc=1.00 -> per-sample 0.37s ; 4chains x 200 samples = 0.08 h
+L=100 h=5.0e-05 acc=1.00 -> per-sample 0.37s ; 4chains x 200 samples = 0.08 h
+L=100 h=1.5e-04 acc=1.00 -> per-sample 0.37s ; 4chains x 200 samples = 0.08 h
+L=200 h=1.0e-05 acc=1.00 -> per-sample 0.75s ; 4chains x 200 samples = 0.17 h
+L=200 h=5.0e-05 acc=1.00 -> per-sample 0.75s ; 4chains x 200 samples = 0.17 h
+L=200 h=1.5e-04 acc=1.00 -> per-sample 0.75s ; 4chains x 200 samples = 0.17 h
+BEST(acc): L=50 h=1.0e-05 acc=1.00 -> 4x200 samples = 0.04 h
+VH-PROBE-DONE 198s
