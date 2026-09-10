@@ -1,0 +1,100 @@
+MASS q01/50/99=[0.282, 42.245, 17224.407] (17s)
+  chain step 0 h=5e-05 gradnorm=2.769e+02 xnorm=3.488e+01
+  chain step 2000 h=0.00015 gradnorm=6.117e+02 xnorm=3.583e+01
+  chain step 4000 h=0.00015 gradnorm=8.204e+02 xnorm=3.770e+01
+  chain step 6000 h=0.00015 gradnorm=9.522e+02 xnorm=3.926e+01
+  chain step 7999 h=0.00015 gradnorm=1.155e+03 xnorm=4.083e+01
+  chain step 0 h=5e-05 gradnorm=2.767e+02 xnorm=3.488e+01
+  chain step 2000 h=0.00015 gradnorm=4.531e+02 xnorm=3.594e+01
+  chain step 4000 h=0.00015 gradnorm=8.107e+02 xnorm=3.802e+01
+  chain step 6000 h=0.00015 gradnorm=1.169e+03 xnorm=3.959e+01
+  chain step 7999 h=0.00015 gradnorm=1.178e+03 xnorm=4.090e+01
+  chain step 0 h=5e-05 gradnorm=2.762e+02 xnorm=3.488e+01
+  chain step 2000 h=0.00015 gradnorm=5.623e+02 xnorm=3.592e+01
+  chain step 4000 h=0.00015 gradnorm=1.008e+03 xnorm=3.795e+01
+  chain step 6000 h=0.00015 gradnorm=9.560e+02 xnorm=3.972e+01
+  chain step 7999 h=0.00015 gradnorm=1.079e+03 xnorm=4.087e+01
+  chain step 0 h=5e-05 gradnorm=2.758e+02 xnorm=3.488e+01
+  chain step 2000 h=0.00015 gradnorm=5.300e+02 xnorm=3.583e+01
+  chain step 4000 h=0.00015 gradnorm=8.040e+02 xnorm=3.786e+01
+  chain step 6000 h=0.00015 gradnorm=9.527e+02 xnorm=3.964e+01
+  chain step 7999 h=0.00015 gradnorm=1.251e+03 xnorm=4.089e+01
+chains 4x8000 done (709s)
+DIAG(8k): Rhat min/med/max=0.999/1.942/3.793  ESS/chain min/med=2.4/3.2  xnorm med=38.75 max=40.89 (xKD norm=34.88)
+extend 30k
+  chain step 0 h=5e-05 gradnorm=2.757e+02 xnorm=3.488e+01
+  chain step 2000 h=0.00015 gradnorm=6.619e+02 xnorm=3.586e+01
+  chain step 4000 h=0.00015 gradnorm=7.532e+02 xnorm=3.792e+01
+  chain step 6000 h=0.00015 gradnorm=9.508e+02 xnorm=3.952e+01
+  chain step 8000 h=0.00015 gradnorm=1.084e+03 xnorm=4.082e+01
+  chain step 10000 h=0.00015 gradnorm=1.171e+03 xnorm=4.177e+01
+  chain step 12000 h=0.00015 gradnorm=1.367e+03 xnorm=4.235e+01
+  chain step 14000 h=0.00015 gradnorm=1.480e+03 xnorm=4.303e+01
+  chain step 16000 h=0.00015 gradnorm=1.293e+03 xnorm=4.338e+01
+  chain step 18000 h=0.00015 gradnorm=2.294e+03 xnorm=4.344e+01
+  chain step 20000 h=0.00015 gradnorm=2.915e+04 xnorm=5.614e+02
+  DIVERGED at step 20287
+  chain step 0 h=5e-05 gradnorm=2.765e+02 xnorm=3.488e+01
+  chain step 2000 h=0.00015 gradnorm=5.710e+02 xnorm=3.592e+01
+  chain step 4000 h=0.00015 gradnorm=7.504e+02 xnorm=3.797e+01
+  chain step 6000 h=0.00015 gradnorm=1.127e+03 xnorm=3.957e+01
+  chain step 8000 h=0.00015 gradnorm=1.197e+03 xnorm=4.086e+01
+  chain step 10000 h=0.00015 gradnorm=1.174e+03 xnorm=4.162e+01
+  chain step 12000 h=0.00015 gradnorm=1.263e+03 xnorm=4.242e+01
+  chain step 14000 h=0.00015 gradnorm=1.320e+03 xnorm=4.289e+01
+  chain step 16000 h=0.00015 gradnorm=1.283e+03 xnorm=4.327e+01
+  chain step 18000 h=0.00015 gradnorm=1.322e+03 xnorm=4.348e+01
+  chain step 20000 h=0.00015 gradnorm=1.701e+03 xnorm=4.374e+01
+  chain step 22000 h=0.00015 gradnorm=1.421e+03 xnorm=4.405e+01
+  chain step 24000 h=0.00015 gradnorm=1.372e+03 xnorm=4.419e+01
+  chain step 26000 h=0.00015 gradnorm=1.574e+03 xnorm=4.425e+01
+  chain step 28000 h=0.00015 gradnorm=1.381e+03 xnorm=4.440e+01
+  chain step 29999 h=0.00015 gradnorm=1.412e+03 xnorm=4.456e+01
+  chain step 0 h=5e-05 gradnorm=2.773e+02 xnorm=3.488e+01
+  chain step 2000 h=0.00015 gradnorm=6.003e+02 xnorm=3.583e+01
+  chain step 4000 h=0.00015 gradnorm=7.413e+02 xnorm=3.781e+01
+  chain step 6000 h=0.00015 gradnorm=9.438e+02 xnorm=3.960e+01
+  chain step 8000 h=0.00015 gradnorm=1.093e+03 xnorm=4.085e+01
+  chain step 10000 h=0.00015 gradnorm=1.163e+03 xnorm=4.179e+01
+  chain step 12000 h=0.00015 gradnorm=1.232e+03 xnorm=4.263e+01
+  chain step 14000 h=0.00015 gradnorm=1.316e+03 xnorm=4.304e+01
+  chain step 16000 h=0.00015 gradnorm=1.337e+03 xnorm=4.338e+01
+  chain step 18000 h=0.00015 gradnorm=1.331e+03 xnorm=4.377e+01
+  chain step 20000 h=0.00015 gradnorm=1.376e+03 xnorm=4.384e+01
+  chain step 22000 h=0.00015 gradnorm=1.355e+03 xnorm=4.388e+01
+  chain step 24000 h=0.00015 gradnorm=1.505e+03 xnorm=4.387e+01
+  chain step 26000 h=0.00015 gradnorm=1.494e+03 xnorm=4.408e+01
+  chain step 28000 h=0.00015 gradnorm=1.445e+03 xnorm=4.418e+01
+  chain step 29999 h=0.00015 gradnorm=1.537e+03 xnorm=4.431e+01
+  chain step 0 h=5e-05 gradnorm=2.766e+02 xnorm=3.488e+01
+  chain step 2000 h=0.00015 gradnorm=5.562e+02 xnorm=3.595e+01
+  chain step 4000 h=0.00015 gradnorm=7.986e+02 xnorm=3.801e+01
+  chain step 6000 h=0.00015 gradnorm=9.437e+02 xnorm=3.958e+01
+  chain step 8000 h=0.00015 gradnorm=1.139e+03 xnorm=4.077e+01
+  chain step 10000 h=0.00015 gradnorm=1.173e+03 xnorm=4.173e+01
+  chain step 12000 h=0.00015 gradnorm=1.209e+03 xnorm=4.232e+01
+  chain step 14000 h=0.00015 gradnorm=1.321e+03 xnorm=4.287e+01
+  chain step 16000 h=0.00015 gradnorm=1.366e+03 xnorm=4.344e+01
+  chain step 18000 h=0.00015 gradnorm=1.364e+03 xnorm=4.382e+01
+  chain step 20000 h=0.00015 gradnorm=1.426e+03 xnorm=4.393e+01
+  chain step 22000 h=0.00015 gradnorm=1.364e+03 xnorm=4.401e+01
+  chain step 24000 h=0.00015 gradnorm=1.635e+03 xnorm=4.411e+01
+  chain step 26000 h=0.00015 gradnorm=1.446e+03 xnorm=4.429e+01
+  chain step 28000 h=0.00015 gradnorm=1.758e+03 xnorm=4.455e+01
+  chain step 29999 h=0.00015 gradnorm=1.420e+03 xnorm=4.468e+01
+DIAG2(30k): Rhat min/med/max=1.000/1.578/4.366 frac>1.1=0.759 ESS/chain min/med=2.5/3.7 xnorm med/max=42.45/84273.55
+KD-MAP  in    relL2=0.0201 PICP90=0.111 ECE=0.632 MPIWn=0.00053
+KD-MAP  bound relL2=0.0509 PICP90=0.086 ECE=0.657 MPIWn=0.00058
+KD-MAP  ext   relL2=0.3593 PICP90=0.060 ECE=0.682 MPIWn=0.00053
+KR-post in    relL2=0.2107 PICP90=0.918 ECE=0.174 MPIWn=8.81753
+KR-post bound relL2=0.4168 PICP90=0.985 ECE=0.232 MPIWn=20.51512
+KR-post ext   relL2=0.7308 PICP90=0.961 ECE=0.202 MPIWn=31.18157
+CRITERIA in    relL2(KR)=0.2107 vs KD-MAP=0.0201 -> False ; MPIWn=8.8175 limit=0.20 -> False
+CRITERIA bound relL2(KR)=0.4168 vs KD-MAP=0.0509 -> False ; MPIWn=20.5151 limit=0.50 -> False
+CRITERIA ext   relL2(KR)=0.7308 vs KD-MAP=0.3593 -> False ; MPIWn=31.1816 limit=0.80 -> False
+PREREG 1 Rhat<1.1: False (max=4.366)
+PREREG 2 ESS>200/chain: False (min=2.5)
+PREREG 3 relL2<=KD-MAP per band: False
+PREREG 4 MPIWn<=5x ens5: False
+VERDICT: FALSIFIED
+KR-DONE 3053s
