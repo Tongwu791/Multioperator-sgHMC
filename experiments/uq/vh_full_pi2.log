@@ -1,0 +1,37 @@
+=== FAM 2 start 2026-09-11 20:02:03 ===
+=== chains done 2026-09-12 00:32:09 ===
+PI_2 chains shape (4, 500, 45500)
+PI_2 accept per chain: [0.985, 0.989, 0.99, 0.988]
+PI_2 xnorm final per chain: [49.71, 49.45, 49.31, 49.17] (median 49.38, max 50.00)
+DIAG(PI_2): Rhat min/med/max=0.999/1.000/1.007 frac>1.1=0.000  ESS/chain min/med=213.5/291.7
+PI_2 in    relL2(post)=0.2450 vs KD-MAP=0.3613 | PICP90=0.910 PICP95=0.914 ECE=0.135 MPIWn=4.2024 (limit 0.335) -> c3=True c4=False
+PI_2 bound relL2(post)=0.4791 vs KD-MAP=0.1454 | PICP90=0.985 PICP95=0.985 ECE=0.206 MPIWn=9.6240 (limit 0.784) -> c3=False c4=False
+PI_2 ext   relL2(post)=0.7912 vs KD-MAP=0.5012 | PICP90=0.958 PICP95=0.962 ECE=0.168 MPIWn=14.4393 (limit 1.254) -> c3=False c4=False
+PI_2 PREREG1 Rhat<1.1: True (max 1.007)
+PI_2 PREREG2 ESS>200/chain: True (min 213.5)
+PI_2 PREREG3 relL2<=KD-MAP: False
+PI_2 PREREG4 MPIWn<=5xens5: False
+PI_2 VERDICT: FAIL
+PI_2 sigma(t)@x=1 (posterior):
+  t=0.000 sd=0.0000
+  t=0.001 sd=0.1596
+  t=0.002 sd=0.3179
+  t=0.003 sd=0.4751
+  t=0.004 sd=0.6313
+  t=0.005 sd=0.7867
+  t=0.006 sd=0.9413
+  t=0.007 sd=1.0955
+  t=0.008 sd=1.2492
+  t=0.009 sd=1.4023
+  t=0.010 sd=1.5555
+  t=0.011 sd=1.7083
+  t=0.012 sd=1.8612
+  t=0.013 sd=2.0142
+  t=0.014 sd=2.1669
+  t=0.015 sd=2.3203
+  t=0.016 sd=2.4738
+  t=0.017 sd=2.6277
+  t=0.018 sd=2.7820
+  t=0.019 sd=2.9368
+  t=0.020 sd=3.0916
+PI_2 EVAL-DONE
