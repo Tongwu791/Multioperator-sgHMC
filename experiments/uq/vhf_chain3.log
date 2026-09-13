@@ -1,0 +1,6 @@
+chain 3: frozen h=1.0e-03 compiled, start 1789284079
+  prop 0 acc=1.00 dH=0.089 xnorm=72.71 (28s)
+  prop 200 acc=0.08 dH=47.049 xnorm=258.47 (4418s)
+  prop 400 acc=0.04 dH=14.597 xnorm=258.47 (8713s)
+chain 3 stop: acc=0.035 samples=132 status=non-finite at prop 463 (10070s)
+saved /home/wutong/Multioperator-sgHMC-run/student_unified/pi1_vhf_chain3.npz

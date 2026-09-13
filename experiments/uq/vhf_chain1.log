@@ -1,0 +1,6 @@
+chain 1: frozen h=1.0e-03 compiled, start 1789284068
+  prop 0 acc=1.00 dH=-0.091 xnorm=72.82 (26s)
+  prop 200 acc=0.09 dH=964.253 xnorm=273.39 (4420s)
+  prop 400 acc=0.05 dH=25.416 xnorm=280.78 (8809s)
+chain 1 stop: acc=0.034 samples=176 status=acceptance collapse at prop 551 (12075s)
+saved /home/wutong/Multioperator-sgHMC-run/student_unified/pi1_vhf_chain1.npz

@@ -1,0 +1,37 @@
+=== PI_1 joint (KD+res, no lambda_c) start 2026-09-13 15:06:22 ===
+--- mini h probe ---
+PROBE h=3.0e-04 acc=5/5 dH=0.004 xnorm=55.14 (22.7 s/proposal)
+PROBE h=5.0e-04 acc=5/5 dH=-0.004 xnorm=79.24 (22.0 s/proposal)
+PROBE h=1.0e-03 acc=5/5 dH=-0.150 xnorm=146.53 (21.4 s/proposal)
+FROZEN h=1.0e-03 (acc=5/5) -> vhf_h.txt
+FROZEN: 0.001
+=== chains done 2026-09-13 18:42:25 ===
+### FAILURE FLAGS - halting, scene preserved:
+-- vhf_fail_c0.flag: non-finite at prop 79
+-- vhf_fail_c1.flag: acceptance collapse at prop 551
+-- vhf_fail_c2.flag: non-finite at prop 142
+-- vhf_fail_c3.flag: non-finite at prop 463
+--- pi1_vhf_chain0.log tail ---
+chain 0: frozen h=1.0e-03 compiled, start 1789284084
+  prop 0 acc=1.00 dH=0.278 xnorm=72.55 (30s)
+chain 0 stop: acc=0.190 samples=0 status=non-finite at prop 79 (1919s)
+saved /home/wutong/Multioperator-sgHMC-run/student_unified/pi1_vhf_chain0.npz
+--- pi1_vhf_chain1.log tail ---
+chain 1: frozen h=1.0e-03 compiled, start 1789284068
+  prop 0 acc=1.00 dH=-0.091 xnorm=72.82 (26s)
+  prop 200 acc=0.09 dH=964.253 xnorm=273.39 (4420s)
+  prop 400 acc=0.05 dH=25.416 xnorm=280.78 (8809s)
+chain 1 stop: acc=0.034 samples=176 status=acceptance collapse at prop 551 (12075s)
+saved /home/wutong/Multioperator-sgHMC-run/student_unified/pi1_vhf_chain1.npz
+--- pi1_vhf_chain2.log tail ---
+chain 2: frozen h=1.0e-03 compiled, start 1789284079
+  prop 0 acc=1.00 dH=0.412 xnorm=72.42 (26s)
+chain 2 stop: acc=0.120 samples=0 status=non-finite at prop 142 (3161s)
+saved /home/wutong/Multioperator-sgHMC-run/student_unified/pi1_vhf_chain2.npz
+--- pi1_vhf_chain3.log tail ---
+chain 3: frozen h=1.0e-03 compiled, start 1789284079
+  prop 0 acc=1.00 dH=0.089 xnorm=72.71 (28s)
+  prop 200 acc=0.08 dH=47.049 xnorm=258.47 (4418s)
+  prop 400 acc=0.04 dH=14.597 xnorm=258.47 (8713s)
+chain 3 stop: acc=0.035 samples=132 status=non-finite at prop 463 (10070s)
+saved /home/wutong/Multioperator-sgHMC-run/student_unified/pi1_vhf_chain3.npz

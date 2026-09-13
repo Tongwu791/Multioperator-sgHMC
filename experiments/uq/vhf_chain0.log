@@ -1,0 +1,4 @@
+chain 0: frozen h=1.0e-03 compiled, start 1789284084
+  prop 0 acc=1.00 dH=0.278 xnorm=72.55 (30s)
+chain 0 stop: acc=0.190 samples=0 status=non-finite at prop 79 (1919s)
+saved /home/wutong/Multioperator-sgHMC-run/student_unified/pi1_vhf_chain0.npz
