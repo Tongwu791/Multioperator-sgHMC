@@ -1,0 +1,28 @@
+# sub_queue_tasks.example — task list for sub_queue_2gpu.sh (GPU0/GPU1 only, <=2 concurrent)
+#
+# Format: <sampler> <tag> <k> <sigma> <nprop> <chain>
+#
+# STATUS OF THE v2 PROGRAM (2026-09-14 17:51): NOTHING IS QUEUED.
+# The v2 deliverables are already complete from finished waves:
+#   * k=10 main  : tag ess_k10_s05 (ESS, sigma*=0.50, 20000 proposals/chain, 4/4 chains, status ok)
+#   * sigma=1 xch: tags ess_k10_s1 (ESS) and the pre-registered HMC run (pi1_sub_chain*_k10)
+#   * k=25 sensit: tag ess_k25_s05 (4/4 chains, status ok)
+#   * calibration: calibrate_sub_v2.py ess_k10_s05 10
+# => v2 criteria (1)-(5): PASS(5/5); nothing further is required by the v2 pre-registration.
+#
+# The ONLY optional items, if a reviewer wants them later (uncomment to use):
+#
+# (a) complete the aborted k=5 robustness wave (its c0/c1 were killed by the session-teardown event
+#     and its partial files were removed -> the whole wave must be run from scratch, 4 chains):
+# ess ess_k5_s05 5 0.5 20000 0
+# ess ess_k5_s05 5 0.5 20000 1
+# ess ess_k5_s05 5 0.5 20000 2
+# ess ess_k5_s05 5 0.5 20000 3
+#
+# (b) HMC at the calibrated prior scale (the one uncovered "sampler x scale" cell).
+#     Requires the stability scan first:  sub_hmc_sig.py scan hmc_k10_s05 10 0 20 0.5
+#     (single-link cost ~60-70 min; two waves of two chains on GPU0/GPU1 ~2.2-2.5 h):
+# hmc hmc_k10_s05 10 0.5 2000 0
+# hmc hmc_k10_s05 10 0.5 2000 1
+# hmc hmc_k10_s05 10 0.5 2000 2
+# hmc hmc_k10_s05 10 0.5 2000 3

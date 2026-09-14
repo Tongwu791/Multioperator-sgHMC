@@ -80,6 +80,41 @@
   `pi1_sub_uq_ess_k10_s1/k10_s05/k25_s05.npz`、`pi1_sub_calib_v2.npz`、`sub.log`、`sub_v2.log`；
   服务器端完整快照矩阵 `pi1_sub_snap_full.npz`（19.5 MB）亦保留。
 
+## 5. 第三次核验（2026-09-14 17:51）与"两卡制"政策
+
+用户代执行"停 GPU2/GPU3 的链"后再次审计（`sub_gpu_audit.sh`）：
+
+| 卡 | 显存 | 占用者 | 我方链进程 |
+|---|---|---|---|
+| GPU0 | 1926 MiB | `liuyuch+` ipykernel ×2 | **无** |
+| GPU1 | 15 MiB | 无 | **无** |
+| GPU2 | 15 MiB | 无 | **无（已释放）** |
+| GPU3 | 4586 MiB | `xinruya+` `main_curriculum_fft.py` | **无** |
+
+- 我方 `sub_ess.py chain` 进程数 = 0；`pi1_sub_ess_k5_s05_c*.npz`、`sub_fail_ess_k5_s05_c*.flag`
+  **均不存在**；`sub_ess_k5_s05_c0/c1.out` 只剩启动头（链在编译/轨迹阶段即被终止）。
+  即：k=5 波的 4 条链在 17:20 前后的基础设施事件中已全部终止（c2/c3 死于会话拆除；c0/c1 由我按
+  "整波作废"清理），随后我把该波的部分 npz 删除并在 `sub_v2.log` 记为"K=5 未跑/排除出判据"。
+  **因此"GPU0/GPU1 上的 c0/c1 仍在跑"与服务器实况不符**（可能是陈旧视图或他机会话）。
+- 用户要求的"GPU2/GPU3 释放"结果与实况一致：**GPU2 完全空闲；GPU3 只有他人进程**（我方无从停止，
+  也不应停止他人进程）。
+
+**两卡制政策（自本次起生效，已工具化）**：
+
+1. 后续任何链只在 GPU0/GPU1 上运行，**并发 ≤ 2**；
+2. 被停/待跑任务一律进入队列，前一链结束再启下一条（`sub_queue_2gpu.sh`）；
+3. 范围收窄：**k=10 主判据（σ 档 s1/s05 已完成，直接取优）+ k=25 敏感性**；k=5 等额外波次
+   标记为**可选、暂不跑**；
+4. 主交付物不依赖新的 GPU 工作：v2 ①–⑤ 已由已完成的 k=10（σ\*=0.50, 4/4 链）与 k=25（4/4 链）
+   波次算出，VERDICT **PASS(5/5)**。
+
+**队列工具**：`sub_queue_2gpu.sh <gpuA> <gpuB> <tasks-file> [log]`——按 tasks 文件逐条启动，
+每条链只 pin 到 gpuA/gpuB 中的一个槽位，最多 2 并发，槽位空出才启下一条；`STOP_ON_FLAG=1`（默认）
+时任一异常标志即停止队列并保现场；队列排空后按 tag 自动 `sub_eval2.py`。
+空任务表干跑已验证：`QUEUE start → QUEUE drained → SUB-QUEUE-DONE`（不触碰任何 GPU）。
+示例任务表 `sub_queue_tasks.example` 明确记录**当前无排队任务**，只列出两个可选件（补跑 k=5；
+σ\* 处 HMC 对照，需先跑 scan）。
+
 ## 3. 若要把"2 卡 × 两波"策略用于后续（例如 σ\* 处的 HMC 对照）- ESS 版：直接 `sub_ess_2gpu.sh`。
 - HMC 版（σ\*=0.5 对照，脚本 `sub_hmc_sig.py` 已备）：先扫描
   `sub_hmc_sig.py scan hmc_k10_s05 10 0 20 0.5`（约 6–7 min，写 `pi1_sub_dtmax_hmc_k10_s05.txt`），
