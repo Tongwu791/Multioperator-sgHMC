@@ -1,0 +1,135 @@
+ESS tag=ess_k10_s1 k=10 sigma=1.000  sqrt(lam)=[1.311, 0.268, 0.129, 0.04, 0.015, 0.012, 0.009, 0.008, 0.007, 0.007]  prior |z| scale=3.162
+2026-09-14 16:14:55.525937: E external/xla/xla/service/slow_operation_alarm.cc:65] Constant folding an instruction is taking > 1s:
+
+  %dot.695 = f32[178560,100]{1,0} dot(f32[178560,100]{1,0} %constant.3916, f32[100,100]{1,0} %constant.262), lhs_contracting_dims={1}, rhs_contracting_dims={0}, metadata={op_name="jit(Udata)/jit(main)/dot_general[dimension_numbers=(((1,), (0,)), ((), ())) precision=None preferred_element_type=float32]" source_file="/home/wutong/Multioperator-sgHMC-run/student_unified/phase2_pi1.py" source_line=35}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+2026-09-14 16:14:55.664004: E external/xla/xla/service/slow_operation_alarm.cc:133] The operation took 1.138196588s
+Constant folding an instruction is taking > 1s:
+
+  %dot.695 = f32[178560,100]{1,0} dot(f32[178560,100]{1,0} %constant.3916, f32[100,100]{1,0} %constant.262), lhs_contracting_dims={1}, rhs_contracting_dims={0}, metadata={op_name="jit(Udata)/jit(main)/dot_general[dimension_numbers=(((1,), (0,)), ((), ())) precision=None preferred_element_type=float32]" source_file="/home/wutong/Multioperator-sgHMC-run/student_unified/phase2_pi1.py" source_line=35}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+2026-09-14 16:14:57.664190: E external/xla/xla/service/slow_operation_alarm.cc:65] Constant folding an instruction is taking > 2s:
+
+  %slice.1812 = f32[176560,100]{1,0} slice(f32[178560,100]{1,0} %constant.3917), slice={[0:176560], [0:100]}, metadata={op_name="jit(Udata)/jit(main)/dot_general[dimension_numbers=(((1,), (0,)), ((), ())) precision=None preferred_element_type=float32]" source_file="/home/wutong/Multioperator-sgHMC-run/student_unified/phase2_pi1.py" source_line=35}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+2026-09-14 16:14:57.935005: E external/xla/xla/service/slow_operation_alarm.cc:133] The operation took 2.270867094s
+Constant folding an instruction is taking > 2s:
+
+  %slice.1812 = f32[176560,100]{1,0} slice(f32[178560,100]{1,0} %constant.3917), slice={[0:176560], [0:100]}, metadata={op_name="jit(Udata)/jit(main)/dot_general[dimension_numbers=(((1,), (0,)), ((), ())) precision=None preferred_element_type=float32]" source_file="/home/wutong/Multioperator-sgHMC-run/student_unified/phase2_pi1.py" source_line=35}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+compiled (383s)
+  prop      0 moved=2.297 evals_mean=1.00 |z|=2.30 xnorm=34.80 (0s)
+  prop    200 moved=1.967 evals_mean=1.08 |z|=3.41 xnorm=34.79 (12s)
+  prop    400 moved=5.264 evals_mean=1.10 |z|=3.47 xnorm=34.89 (23s)
+  prop    600 moved=3.179 evals_mean=1.09 |z|=3.25 xnorm=34.88 (34s)
+  prop    800 moved=2.567 evals_mean=1.09 |z|=2.64 xnorm=34.64 (45s)
+  prop   1000 moved=0.078 evals_mean=1.08 |z|=4.03 xnorm=35.17 (57s)
+  prop   1200 moved=3.173 evals_mean=1.08 |z|=3.35 xnorm=34.69 (68s)
+  prop   1400 moved=4.250 evals_mean=1.08 |z|=1.98 xnorm=34.79 (79s)
+  prop   1600 moved=1.711 evals_mean=1.08 |z|=2.56 xnorm=34.74 (91s)
+  prop   1800 moved=3.276 evals_mean=1.08 |z|=1.77 xnorm=34.70 (103s)
+  prop   2000 moved=8.420 evals_mean=1.07 |z|=4.27 xnorm=34.65 (116s)
+  prop   2200 moved=6.332 evals_mean=1.07 |z|=4.72 xnorm=35.16 (127s)
+  prop   2400 moved=6.270 evals_mean=1.07 |z|=3.33 xnorm=34.81 (138s)
+  prop   2600 moved=2.299 evals_mean=1.07 |z|=3.00 xnorm=34.99 (148s)
+  prop   2800 moved=6.159 evals_mean=1.07 |z|=3.05 xnorm=35.04 (160s)
+  prop   3000 moved=7.530 evals_mean=1.07 |z|=4.45 xnorm=34.85 (173s)
+  prop   3200 moved=3.975 evals_mean=1.07 |z|=3.42 xnorm=34.68 (185s)
+  prop   3400 moved=5.830 evals_mean=1.07 |z|=2.66 xnorm=34.87 (197s)
+  prop   3600 moved=3.829 evals_mean=1.07 |z|=2.75 xnorm=34.75 (209s)
+  prop   3800 moved=8.275 evals_mean=1.07 |z|=3.86 xnorm=35.16 (220s)
+  prop   4000 moved=3.260 evals_mean=1.07 |z|=3.25 xnorm=34.75 (230s)
+  prop   4200 moved=5.553 evals_mean=1.07 |z|=2.51 xnorm=34.87 (241s)
+  prop   4400 moved=4.716 evals_mean=1.07 |z|=3.35 xnorm=35.26 (254s)
+  prop   4600 moved=5.580 evals_mean=1.07 |z|=3.07 xnorm=34.68 (266s)
+  prop   4800 moved=2.747 evals_mean=1.07 |z|=2.22 xnorm=34.68 (279s)
+  prop   5000 moved=7.713 evals_mean=1.07 |z|=3.87 xnorm=34.71 (290s)
+  prop   5200 moved=0.347 evals_mean=1.07 |z|=2.54 xnorm=34.90 (301s)
+  prop   5400 moved=3.422 evals_mean=1.07 |z|=2.68 xnorm=34.85 (311s)
+  prop   5600 moved=6.024 evals_mean=1.07 |z|=3.10 xnorm=34.77 (322s)
+  prop   5800 moved=4.391 evals_mean=1.07 |z|=2.38 xnorm=34.79 (333s)
+  prop   6000 moved=1.945 evals_mean=1.07 |z|=4.12 xnorm=34.99 (345s)
+  prop   6200 moved=2.828 evals_mean=1.07 |z|=1.46 xnorm=34.88 (356s)
+  prop   6400 moved=2.152 evals_mean=1.07 |z|=2.87 xnorm=34.75 (368s)
+  prop   6600 moved=1.217 evals_mean=1.07 |z|=2.69 xnorm=34.72 (380s)
+  prop   6800 moved=1.149 evals_mean=1.07 |z|=3.69 xnorm=34.72 (390s)
+  prop   7000 moved=2.676 evals_mean=1.07 |z|=3.44 xnorm=34.70 (402s)
+  prop   7200 moved=4.337 evals_mean=1.07 |z|=3.82 xnorm=34.74 (413s)
+  prop   7400 moved=3.471 evals_mean=1.07 |z|=2.48 xnorm=34.70 (424s)
+  prop   7600 moved=1.907 evals_mean=1.07 |z|=3.46 xnorm=34.82 (435s)
+  prop   7800 moved=5.086 evals_mean=1.07 |z|=2.77 xnorm=34.69 (446s)
+  prop   8000 moved=6.416 evals_mean=1.07 |z|=3.32 xnorm=34.76 (456s)
+  prop   8200 moved=2.480 evals_mean=1.07 |z|=3.87 xnorm=34.77 (469s)
+  prop   8400 moved=2.657 evals_mean=1.07 |z|=3.75 xnorm=34.97 (482s)
+  prop   8600 moved=0.252 evals_mean=1.07 |z|=2.00 xnorm=34.92 (494s)
+  prop   8800 moved=3.556 evals_mean=1.07 |z|=3.53 xnorm=34.62 (507s)
+  prop   9000 moved=5.154 evals_mean=1.07 |z|=2.55 xnorm=34.93 (520s)
+  prop   9200 moved=3.711 evals_mean=1.07 |z|=2.71 xnorm=34.62 (534s)
+  prop   9400 moved=2.612 evals_mean=1.07 |z|=3.21 xnorm=34.89 (545s)
+  prop   9600 moved=0.587 evals_mean=1.07 |z|=3.28 xnorm=34.87 (556s)
+  prop   9800 moved=3.541 evals_mean=1.07 |z|=3.26 xnorm=34.71 (567s)
+  prop  10000 moved=4.657 evals_mean=1.07 |z|=2.24 xnorm=34.86 (578s)
+  prop  10200 moved=3.641 evals_mean=1.07 |z|=2.27 xnorm=34.97 (589s)
+  prop  10400 moved=5.950 evals_mean=1.07 |z|=2.78 xnorm=34.77 (601s)
+  prop  10600 moved=1.405 evals_mean=1.07 |z|=2.11 xnorm=34.81 (613s)
+  prop  10800 moved=4.910 evals_mean=1.07 |z|=3.34 xnorm=34.77 (625s)
+  prop  11000 moved=3.334 evals_mean=1.07 |z|=3.15 xnorm=34.83 (638s)
+  prop  11200 moved=0.405 evals_mean=1.07 |z|=3.27 xnorm=35.01 (650s)
+  prop  11400 moved=2.482 evals_mean=1.07 |z|=3.13 xnorm=35.06 (663s)
+  prop  11600 moved=1.597 evals_mean=1.07 |z|=3.70 xnorm=34.97 (675s)
+  prop  11800 moved=3.358 evals_mean=1.07 |z|=3.00 xnorm=34.97 (688s)
+  prop  12000 moved=4.121 evals_mean=1.07 |z|=3.26 xnorm=34.80 (698s)
+  prop  12200 moved=2.458 evals_mean=1.07 |z|=2.60 xnorm=34.80 (709s)
+  prop  12400 moved=0.560 evals_mean=1.07 |z|=3.24 xnorm=35.10 (720s)
+  prop  12600 moved=1.002 evals_mean=1.07 |z|=1.64 xnorm=34.77 (731s)
+  prop  12800 moved=2.106 evals_mean=1.07 |z|=2.14 xnorm=34.82 (742s)
+  prop  13000 moved=0.060 evals_mean=1.07 |z|=2.73 xnorm=35.09 (753s)
+  prop  13200 moved=2.361 evals_mean=1.07 |z|=2.82 xnorm=34.73 (764s)
+  prop  13400 moved=0.203 evals_mean=1.07 |z|=1.86 xnorm=34.70 (776s)
+  prop  13600 moved=5.062 evals_mean=1.07 |z|=3.58 xnorm=34.73 (787s)
+  prop  13800 moved=1.359 evals_mean=1.07 |z|=3.41 xnorm=34.77 (798s)
+  prop  14000 moved=5.179 evals_mean=1.07 |z|=2.85 xnorm=34.72 (809s)
+  prop  14200 moved=1.329 evals_mean=1.07 |z|=2.52 xnorm=34.70 (821s)
+  prop  14400 moved=5.088 evals_mean=1.07 |z|=2.61 xnorm=34.76 (832s)
+  prop  14600 moved=2.140 evals_mean=1.07 |z|=2.19 xnorm=34.73 (843s)
+  prop  14800 moved=3.677 evals_mean=1.07 |z|=3.83 xnorm=34.89 (856s)
+  prop  15000 moved=2.635 evals_mean=1.07 |z|=2.38 xnorm=34.77 (868s)
+  prop  15200 moved=2.518 evals_mean=1.07 |z|=2.37 xnorm=34.75 (880s)
+  prop  15400 moved=2.417 evals_mean=1.07 |z|=2.12 xnorm=34.92 (890s)
+  prop  15600 moved=2.314 evals_mean=1.07 |z|=2.72 xnorm=34.74 (901s)
+  prop  15800 moved=1.009 evals_mean=1.07 |z|=3.12 xnorm=35.12 (911s)
+  prop  16000 moved=4.426 evals_mean=1.07 |z|=3.32 xnorm=35.04 (920s)
+  prop  16200 moved=5.632 evals_mean=1.07 |z|=2.85 xnorm=34.68 (930s)
+  prop  16400 moved=2.106 evals_mean=1.07 |z|=3.70 xnorm=34.67 (939s)
+  prop  16600 moved=0.501 evals_mean=1.07 |z|=4.06 xnorm=34.85 (947s)
+  prop  16800 moved=3.652 evals_mean=1.07 |z|=2.21 xnorm=34.66 (957s)
+  prop  17000 moved=3.262 evals_mean=1.07 |z|=4.03 xnorm=34.78 (966s)
+  prop  17200 moved=5.914 evals_mean=1.07 |z|=2.79 xnorm=34.80 (975s)
+  prop  17400 moved=6.449 evals_mean=1.07 |z|=3.77 xnorm=35.21 (984s)
+  prop  17600 moved=5.861 evals_mean=1.07 |z|=2.94 xnorm=34.88 (993s)
+  prop  17800 moved=3.349 evals_mean=1.07 |z|=3.70 xnorm=35.05 (1002s)
+  prop  18000 moved=0.676 evals_mean=1.07 |z|=3.21 xnorm=34.75 (1011s)
+  prop  18200 moved=6.494 evals_mean=1.07 |z|=3.05 xnorm=34.81 (1020s)
+  prop  18400 moved=2.611 evals_mean=1.07 |z|=2.34 xnorm=34.95 (1028s)
+  prop  18600 moved=3.942 evals_mean=1.07 |z|=2.04 xnorm=34.76 (1035s)
+  prop  18800 moved=0.902 evals_mean=1.07 |z|=2.94 xnorm=34.73 (1044s)
+  prop  19000 moved=1.846 evals_mean=1.07 |z|=2.34 xnorm=34.74 (1052s)
+  prop  19200 moved=3.765 evals_mean=1.07 |z|=3.62 xnorm=34.98 (1060s)
+  prop  19400 moved=1.989 evals_mean=1.07 |z|=2.97 xnorm=34.86 (1067s)
+  prop  19600 moved=6.907 evals_mean=1.07 |z|=3.46 xnorm=34.75 (1075s)
+  prop  19800 moved=2.707 evals_mean=1.07 |z|=4.95 xnorm=34.94 (1084s)
+  prop  19999 moved=4.084 evals_mean=1.07 |z|=3.35 xnorm=34.67 (1092s)
+ESS tag=ess_k10_s1 c=2: nprop=20000 moved=20000 evals_mean=1.07 samples=3996 status=ok wall=1092s
+SUB-ESS-DONE status=ok

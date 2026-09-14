@@ -1,0 +1,5 @@
+ESS tag=probe k=10 sigma=0.500  sqrt(lam)=[1.311, 0.268, 0.129, 0.04, 0.015, 0.012, 0.009, 0.008, 0.007, 0.007]  prior |z| scale=1.581
+compiled (225s)
+TIMING: one U_data evaluation = 3.0 ms (no gradient, k=10)
+TIMING: one ESS proposal with ~2.5 evals ~ 0.007 s ; NPROP for 10/20/30/60 min = 80493 / 160986 / 241479 / 482959
+SUB-ESS-PROBE-DONE 225s

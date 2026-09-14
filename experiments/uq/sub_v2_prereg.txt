@@ -1,0 +1,42 @@
+
+=========== SUBSPACE HMC v2 PRE-REGISTRATION (frozen before any new result was produced) ===========
+Revision rationale (recorded before the new results): in the v1 pre-registration criterion (3) used
+the limits 0.013 / 0.016 / 0.025, but the same-grid recomputation of MAP(w_res=0.1) gives
+0.0114 / 0.0171 / 0.0244 - the bound-band limit (0.016) lies BELOW MAP's own value (0.0171) by 6%.
+Criterion (3) as frozen was therefore unsatisfiable by the reference method itself: a criterion defect,
+not a method failure. The revised rule below is fixed before any new result is produced.
+
+Main configuration (k=10, declared a priori): whitened snapshot-PCA subspace (106 snapshots),
+prior scale sigma = sigma* = 0.50 selected by the PRE-REGISTERED prior predictive check of RUN 3
+(selected from prior bandwidth vs the ens5 in-domain level, before any sampler was run at that scale),
+sampler = elliptical slice sampling (step-size free; drbayes convention, arXiv:1907.07504;
+see also VI-HMC arXiv:2507.14652 for the accelerated-HMC line). Target unchanged:
+  U(z) = E_kd/(2 sigma_k^2) + 0.1*E_res/(2 sigma_r^2) + 0.5*||z||^2/sigma^2,  sigma_k=0.1, sigma_r=10.
+
+v2 criteria (binding; "subspace HMC verified" requires 1-5 all to pass):
+ (1) 4-chain R-hat < 1.1 in BOTH spaces (z space and prediction space)
+ (2) ESS > 200 per chain (z-space min over dims binding; prediction-space subset reported)
+ (3) predictive-mean relL2 <= 1.1 x same-grid MAP(w_res=0.1):
+     limits in/bound/ext = 0.01254 / 0.01881 / 0.02684
+     (same-grid MAP = 0.0114 / 0.0171 / 0.0244; the v1 limits 0.013/0.016/0.025 are reported for
+      continuity)
+ (4) MPIWn (UNCALIBRATED) <= 5 x ens5: 0.20 / 0.51 / 0.81
+ (5) after in-domain temperature scaling with the SAME program as ens5 (calibrate_temp.py: smallest s
+     on the grid [1,12] with step 0.01 such that the aggregated in-domain (t <= tau = 0.01) PICP90
+     >= 0.900, intervals mu +- z_lev * s * sd; z-quantiles hardcoded as ppf(0.5+lev/2)), the in-band
+     (t <= 0.009) PICP90 must lie in [0.85, 0.97] AND the in-band ECE <= 0.15.
+
+Reuse declaration (no new sampling is performed for the main verdict): the k=10 main run REUSES the
+chains pi1_sub_ess_k10_s05_c{0..3}.npz (ESS, k=10, sigma* = 0.50, 20000 proposals/chain,
+~4000 samples/chain) produced in RUN 3 wave B. Only the new (3) limits and the (5) calibration program
+are applied, as instructed, to save compute.
+Sampler cross-check at sigma=1 (declared here for completeness): the pre-registered HMC run (RUN 2) and
+ESS wave A were run on the identical target and both fail the v1 (3) limits, with band metrics
+agreeing within ~5% (HMC relL2 0.0116/0.0186/0.0275, ESS 0.0116/0.0184/0.0272; HMC MPIWn
+0.0986/0.2181/0.3193, ESS 0.1033/0.2283/0.3338) - the two samplers are consistent, so a v2 verdict is
+not sampler-specific.
+New sampling required by v2: k=25 sensitivity run (ESS, sigma*=0.50, 20000 proposals/chain), reported
+for (1)(2) plus the main metrics; it does NOT enter the main verdict.
+K=5 was attempted as an extra rank-robustness run in RUN 3 wave C but was aborted by an infrastructure
+event (session teardown killed 2 of its 4 chains); if the numbers are incomplete they are reported as
+incomplete and excluded from the verdict.

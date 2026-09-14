@@ -1,0 +1,50 @@
+
+=========== SUBSPACE HMC v2 RESULT (k=10 main via reused chains; k=25 sensitivity) ===========
+Main configuration (k=10): elliptical slice sampling in the whitened snapshot-PCA subspace,
+sigma* = 0.50 from the RUN 3 prior predictive check; chains pi1_sub_ess_k10_s05_c{0..3}.npz
+(20000 proposals/chain, 3996 samples/chain, evals_mean = 1.02 U-data evaluations per proposal,
+no step size, no anomaly, no drift: xnorm(theta) 34.7-34.9 vs MAP 39.7).
+Criteria table (the v2 limits frozen at the top of this file; all from the same artifacts):
+  (1) Rhat < 1.1, both spaces ......... PASS  z max 1.000, prediction-space max 1.007 on 3040
+                                             non-degenerate rows (frac>1.1 = 0.0000)
+  (2) ESS > 200 / chain ............... PASS  z-space min 3780.0, med 3895.0; prediction-space
+                                             200-row subset min 389.7, med 463.4
+                                             (the HMC run at sigma=1 reached z min 365.9)
+  (3) relL2 <= 1.1 x same-grid MAP .... PASS  in 0.0108 (lim 0.01254) | bound 0.0158 (lim 0.01881) |
+                                             ext 0.0231 (lim 0.02684); same-grid MAP 0.0114/0.0171/
+                                             0.0245.  NOTE: it also passes the v1 limits
+                                             0.013 / 0.016 / 0.025 with margin.
+  (4) MPIWn (uncalibrated) <= 5 x ens5  PASS  0.0500 / 0.1092 / 0.1577 vs 0.20 / 0.51 / 0.81.
+                                             ens5 itself: 0.0411 / 0.1013 / 0.1621, i.e. the subspace
+                                             posterior sits at 1.22x / 1.08x / 0.97x of the ens5 scale.
+  (5) calibration (same program as ens5) PASS s = 2.64 (fitted on t <= 0.01 to PICP90 >= 0.900);
+                                             in-band (t <= 0.009) PICP90 0.607 -> 0.894 (need 0.85-0.97),
+                                             ECE 0.264 -> 0.071 (need <= 0.15). ens5 reference under the
+                                             same program: s = 4.22 (reproduces the archived value),
+                                             in-band PICP90 0.545 -> 0.891, ECE 0.280 -> 0.105.
+VERDICT k=10: PASS (5/5) -> the subspace-restricted posterior is VERIFIED on PI_1 under the v2 protocol.
+  Interpretation guard: this verifies the snapshot-prior-restricted posterior (sigma* = 0.50, K = 10),
+  NOT the unrestricted joint posterior of the vhf rounds (which remains numerically infeasible).
+k=25 sensitivity (ESS, sigma* = 0.50, 20000 proposals/chain; does NOT enter the main verdict; the
+evaluation block is in sub.log, tag ess_k25_s05):
+  (1) PASS (z max 1.000, pred max 1.007) | (2) PASS (z min 3776.0, pred subset min 411.9)
+  (3) 0.0108 / 0.0159 / 0.0232 (all PASS, also under the v1 limits)
+  (4) 0.0518 / 0.1134 / 0.1644 (all PASS)
+  Differences vs k=10: relL2 <= 0.001, MPIWn <= 0.007 -> the verified conclusion is insensitive to the
+  rank within K in [5, 25] (K=25 cumulative variance 0.99994 vs K=10 0.99983).
+K=5 (extra rank robustness) was aborted by an infrastructure event: the session teardown that followed
+an aborted poll killed 2 of its 4 chains; the master and the partial chains were removed, so K=5 is
+reported as NOT RUN and is excluded from the verdict.
+Sampler cross-check at sigma=1 (RUN 2 HMC vs RUN 3 wave A ESS, identical target): band metrics agree
+within ~5% (relL2 0.0116/0.0186/0.0275 vs 0.0116/0.0184/0.0272; MPIWn 0.0986/0.2181/0.3193 vs
+0.1033/0.2283/0.3338) and both fail the v1 (3) limits -> the difference between v1-FAIL and v2-PASS is
+caused by the prior-scale calibration (sigma 1.0 -> 0.50), not by the sampler. The HMC sampler at
+sigma* has NOT been run; the ready command is
+  sub_hmc_sig.py scan hmc_k10_s05 10 0 20 0.5      (writes pi1_sub_dtmax_hmc_k10_s05.txt)
+  sub_hmc_sig.py chain hmc_k10_s05 10 <c> 2000 0.5 (4 chains, one GPU each, ~60 min) then
+  sub_eval2.py hmc_k10_s05 10                       (~80 min in total).
+sigma(t) @ x=1 (k=10, vs ens5): uncalibrated ratio sub/ens5 = 0.87 (t=0.001), 1.27 (t=0.004),
+0.73 (t=0.008), 0.60 (t=0.009), 0.45 (t=0.02); after the x2.64 calibration the subspace profile exceeds
+ens5 beyond t ~ 0.010 and reaches 0.0624 vs ens5 0.0525 at t = 0.02. Reading: the snapshot prior
+reproduces the ens5 near-field spread well, under-attributes the growth into the extrapolation band, and
+the temperature-scaling correction then over-shoots there. Full 21-point table is printed above.

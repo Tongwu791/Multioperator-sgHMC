@@ -1,0 +1,41 @@
+
+=========== RUN 3: protocol reinforcements (文献核实增补) ===========
+Related work cited in this round:
+  [1] VI-HMC: "Accelerating Hamiltonian Monte Carlo for Bayesian Inference in Neural Networks and
+      Neural Operators", arXiv:2507.14652 (CMAME 2025).
+  [2] drbayes: "Subspace Inference for Bayesian Deep Learning", arXiv:1907.07504 (code repo
+      wjmaddox/drbayes): projection onto a low-dimensional subspace spanned by saved snapshots, with
+      the projected posterior sampled step-size-free. This is the convention behind our subspace
+      prior N(0, P Lambda P^T).
+  [3] ESS: Murray, Adams & MacKay, "Elliptical slice sampling", AISTATS 2010, arXiv:1001.0175:
+      step-size-free sampler used here for the whitened subspace coordinates.
+Three reinforcements; the four criteria are UNCHANGED from the RUN 1/2 pre-registration.
+R1 sampler: elliptical slice sampling in the whitened z space. Under the Gaussian z prior the ellipse
+   supplies the prior exactly, so there is no step size, no leapfrog and no divergence - the two
+   failure modes of the vhf round (step-size instability, unbounded drift) are removed by construction.
+   HMC (RUN 2, sigma=1) already completed with all four chains healthy; the ESS runs are the
+   sampler-consistency control (identical target and criteria) plus the calibrated-sigma and
+   K-sensitivity runs.
+R2 prior scale: prior predictive check (sub_prior_check.py; k=10; 200 draws per sigma; z ~ N(0,sigma^2 I);
+   theta = theta_MAP + P_w z; forward on the 3528-row eval grid; MPIWn normalised by the truth sd):
+     sigma   |dz|    MPIWn_in  MPIWn_bound  MPIWn_ext  PICP90_in
+     0.02    0.025   0.0080    0.0181       0.0269     0.186
+     0.05    0.056   0.0106    0.0229       0.0343     0.210
+     0.10    0.105   0.0136    0.0300       0.0443     0.241
+     0.20    0.229   0.0218    0.0473       0.0686     0.319
+     0.35    0.400   0.0349    0.0759       0.1094     0.433
+     0.50    0.573   0.0562    0.1230       0.1781     0.572
+     1.00    1.070   0.1207    0.2710       0.4029     0.803
+   ens5 reference: in 0.0411 / bound 0.1013 / ext 0.1621.
+   Target: prior bandwidth at the ens5 in-domain level (0.04) or slightly wider -> sigma* = 0.50
+   (in-band 0.0562 = 1.37x ens5; exact interpolation to 0.0411 would suggest ~0.39). It follows that
+   the RUN 2 configuration (sigma = 1.0, implicit) carried a prior bandwidth ~2.9x the ens5 in-domain
+   level. This is recorded as a calibration finding; no criterion is changed. sigma* is written to
+   pi1_sub_prior_sigma.txt and used for the calibrated runs (tags *_s05) and the K-sensitivity runs.
+   Note: PICP90 of the prior predictive at sigma* is only 0.572 in-domain, i.e. the prior-predictive
+   spread is dominated by the MAP's own model bias, not by the parameter uncertainty.
+R3 rank sensitivity: main report stays K=10; K=5 and K=20 ESS runs (same criteria, sigma=sigma*) are
+   reported as robustness. Basis vectors up to K=25 are stored in pi1_sub_pca.npz.
+Budget (measured, sub_ess.py probe): one U_data evaluation = 3.0 ms (no gradient; the gradient costs
+   36.9 ms) -> one ESS proposal ~7 ms; NPROP=100000 -> ~12-15 min per chain, 4 chains in parallel.
+Verdicts are reported per tag; the pre-registered HMC verdict of RUN 2 (sigma=1) stands as recorded.

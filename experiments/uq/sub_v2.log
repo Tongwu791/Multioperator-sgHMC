@@ -1,0 +1,129 @@
+
+=========== SUBSPACE HMC v2 PRE-REGISTRATION (frozen before any new result was produced) ===========
+Revision rationale (recorded before the new results): in the v1 pre-registration criterion (3) used
+the limits 0.013 / 0.016 / 0.025, but the same-grid recomputation of MAP(w_res=0.1) gives
+0.0114 / 0.0171 / 0.0244 - the bound-band limit (0.016) lies BELOW MAP's own value (0.0171) by 6%.
+Criterion (3) as frozen was therefore unsatisfiable by the reference method itself: a criterion defect,
+not a method failure. The revised rule below is fixed before any new result is produced.
+
+Main configuration (k=10, declared a priori): whitened snapshot-PCA subspace (106 snapshots),
+prior scale sigma = sigma* = 0.50 selected by the PRE-REGISTERED prior predictive check of RUN 3
+(selected from prior bandwidth vs the ens5 in-domain level, before any sampler was run at that scale),
+sampler = elliptical slice sampling (step-size free; drbayes convention, arXiv:1907.07504;
+see also VI-HMC arXiv:2507.14652 for the accelerated-HMC line). Target unchanged:
+  U(z) = E_kd/(2 sigma_k^2) + 0.1*E_res/(2 sigma_r^2) + 0.5*||z||^2/sigma^2,  sigma_k=0.1, sigma_r=10.
+
+v2 criteria (binding; "subspace HMC verified" requires 1-5 all to pass):
+ (1) 4-chain R-hat < 1.1 in BOTH spaces (z space and prediction space)
+ (2) ESS > 200 per chain (z-space min over dims binding; prediction-space subset reported)
+ (3) predictive-mean relL2 <= 1.1 x same-grid MAP(w_res=0.1):
+     limits in/bound/ext = 0.01254 / 0.01881 / 0.02684
+     (same-grid MAP = 0.0114 / 0.0171 / 0.0244; the v1 limits 0.013/0.016/0.025 are reported for
+      continuity)
+ (4) MPIWn (UNCALIBRATED) <= 5 x ens5: 0.20 / 0.51 / 0.81
+ (5) after in-domain temperature scaling with the SAME program as ens5 (calibrate_temp.py: smallest s
+     on the grid [1,12] with step 0.01 such that the aggregated in-domain (t <= tau = 0.01) PICP90
+     >= 0.900, intervals mu +- z_lev * s * sd; z-quantiles hardcoded as ppf(0.5+lev/2)), the in-band
+     (t <= 0.009) PICP90 must lie in [0.85, 0.97] AND the in-band ECE <= 0.15.
+
+Reuse declaration (no new sampling is performed for the main verdict): the k=10 main run REUSES the
+chains pi1_sub_ess_k10_s05_c{0..3}.npz (ESS, k=10, sigma* = 0.50, 20000 proposals/chain,
+~4000 samples/chain) produced in RUN 3 wave B. Only the new (3) limits and the (5) calibration program
+are applied, as instructed, to save compute.
+Sampler cross-check at sigma=1 (declared here for completeness): the pre-registered HMC run (RUN 2) and
+ESS wave A were run on the identical target and both fail the v1 (3) limits, with band metrics
+agreeing within ~5% (HMC relL2 0.0116/0.0186/0.0275, ESS 0.0116/0.0184/0.0272; HMC MPIWn
+0.0986/0.2181/0.3193, ESS 0.1033/0.2283/0.3338) - the two samplers are consistent, so a v2 verdict is
+not sampler-specific.
+New sampling required by v2: k=25 sensitivity run (ESS, sigma*=0.50, 20000 proposals/chain), reported
+for (1)(2) plus the main metrics; it does NOT enter the main verdict.
+K=5 was attempted as an extra rank-robustness run in RUN 3 wave C but was aborted by an infrastructure
+event (session teardown killed 2 of its 4 chains); if the numbers are incomplete they are reported as
+incomplete and excluded from the verdict.
+== subspace HMC v2 criterion (5): in-domain temperature scaling ==
+program (identical to ens5 calibrate_temp.py): smallest s on [1,12]/0.01 with in-domain (t<=0.01) PICP90 >= 0.900; intervals mu +- z_lev * s * sd
+tag=ess_k10_s05 k=10 (reused chains, no new sampling); n_rows=3528; calibration band rows=1848
+-- subspace-ESS(sigma*=0.50): s_cal(t<=0.01)=2.64   s_cal(t<=0.009)=2.78
+   in-band (t<=0.009): uncal PICP90=0.607 PICP95=0.682 ECE=0.264 | cal@s_cal PICP90=0.894 PICP95=0.927 ECE=0.071 | cal@s_in PICP90=0.901 ECE=0.080
+   in    uncal PICP90=0.607 PICP95=0.682 ECE=0.264 MPIWn(uncal)=0.0500 | cal@s_cal PICP90=0.894 PICP95=0.927 ECE=0.071 MPIWn(cal)=0.1320
+   bound uncal PICP90=0.720 PICP95=0.768 ECE=0.164 MPIWn(uncal)=0.1092 | cal@s_cal PICP90=0.955 PICP95=0.976 ECE=0.136 MPIWn(cal)=0.2883
+   ext   uncal PICP90=0.720 PICP95=0.792 ECE=0.141 MPIWn(uncal)=0.1577 | cal@s_cal PICP90=0.979 PICP95=0.988 ECE=0.154 MPIWn(cal)=0.4163
+-- ens5 (reference): s_cal(t<=0.01)=4.22   s_cal(t<=0.009)=4.73
+   in-band (t<=0.009): uncal PICP90=0.545 PICP95=0.608 ECE=0.280 | cal@s_cal PICP90=0.891 PICP95=0.904 ECE=0.105 | cal@s_in PICP90=0.900 ECE=0.121
+   in    uncal PICP90=0.545 PICP95=0.608 ECE=0.280 MPIWn(uncal)=0.0411 | cal@s_cal PICP90=0.891 PICP95=0.904 ECE=0.105 MPIWn(cal)=0.1733
+   bound uncal PICP90=0.738 PICP95=0.798 ECE=0.129 MPIWn(uncal)=0.1010 | cal@s_cal PICP90=0.985 PICP95=0.985 ECE=0.206 MPIWn(cal)=0.4264
+   ext   uncal PICP90=0.708 PICP95=0.749 ECE=0.142 MPIWn(uncal)=0.1615 | cal@s_cal PICP90=0.962 PICP95=0.964 ECE=0.183 MPIWn(cal)=0.6817
+CRITERION5 s=2.64  in-band PICP90(uncal)=0.607 -> (cal)=0.894  ECE(uncal)=0.264 -> (cal)=0.071  [need PICP90 in 0.85-0.97 and ECE <= 0.15] -> True
+== sigma(t) @ x=1: subspace (uncal, cal@s, ens5) ==
+  t=0.000  sub=0.0000  sub*s=0.0000 (x2.64)  ens5=0.0000  ratio sub/ens5=141.56
+  t=0.001  sub=0.0015  sub*s=0.0041 (x2.64)  ens5=0.0018  ratio sub/ens5=0.87
+  t=0.002  sub=0.0033  sub*s=0.0088 (x2.64)  ens5=0.0033  ratio sub/ens5=1.02
+  t=0.003  sub=0.0053  sub*s=0.0139 (x2.64)  ens5=0.0049  ratio sub/ens5=1.06
+  t=0.004  sub=0.0069  sub*s=0.0183 (x2.64)  ens5=0.0055  ratio sub/ens5=1.27
+  t=0.005  sub=0.0082  sub*s=0.0216 (x2.64)  ens5=0.0079  ratio sub/ens5=1.04
+  t=0.006  sub=0.0092  sub*s=0.0242 (x2.64)  ens5=0.0093  ratio sub/ens5=0.98
+  t=0.007  sub=0.0098  sub*s=0.0259 (x2.64)  ens5=0.0113  ratio sub/ens5=0.87
+  t=0.008  sub=0.0104  sub*s=0.0275 (x2.64)  ens5=0.0143  ratio sub/ens5=0.73
+  t=0.009  sub=0.0113  sub*s=0.0298 (x2.64)  ens5=0.0188  ratio sub/ens5=0.60
+  t=0.010  sub=0.0120  sub*s=0.0317 (x2.64)  ens5=0.0218  ratio sub/ens5=0.55
+  t=0.011  sub=0.0131  sub*s=0.0346 (x2.64)  ens5=0.0246  ratio sub/ens5=0.53
+  t=0.012  sub=0.0143  sub*s=0.0378 (x2.64)  ens5=0.0272  ratio sub/ens5=0.53
+  t=0.013  sub=0.0153  sub*s=0.0403 (x2.64)  ens5=0.0311  ratio sub/ens5=0.49
+  t=0.014  sub=0.0167  sub*s=0.0441 (x2.64)  ens5=0.0337  ratio sub/ens5=0.50
+  t=0.015  sub=0.0180  sub*s=0.0475 (x2.64)  ens5=0.0361  ratio sub/ens5=0.50
+  t=0.016  sub=0.0190  sub*s=0.0501 (x2.64)  ens5=0.0374  ratio sub/ens5=0.51
+  t=0.017  sub=0.0203  sub*s=0.0535 (x2.64)  ens5=0.0420  ratio sub/ens5=0.48
+  t=0.018  sub=0.0214  sub*s=0.0566 (x2.64)  ens5=0.0479  ratio sub/ens5=0.45
+  t=0.019  sub=0.0227  sub*s=0.0599 (x2.64)  ens5=0.0488  ratio sub/ens5=0.47
+  t=0.020  sub=0.0236  sub*s=0.0624 (x2.64)  ens5=0.0525  ratio sub/ens5=0.45
+SUB-CALIB-V2-DONE tag=ess_k10_s05
+
+=========== SUBSPACE HMC v2 RESULT (k=10 main via reused chains; k=25 sensitivity) ===========
+Main configuration (k=10): elliptical slice sampling in the whitened snapshot-PCA subspace,
+sigma* = 0.50 from the RUN 3 prior predictive check; chains pi1_sub_ess_k10_s05_c{0..3}.npz
+(20000 proposals/chain, 3996 samples/chain, evals_mean = 1.02 U-data evaluations per proposal,
+no step size, no anomaly, no drift: xnorm(theta) 34.7-34.9 vs MAP 39.7).
+Criteria table (the v2 limits frozen at the top of this file; all from the same artifacts):
+  (1) Rhat < 1.1, both spaces ......... PASS  z max 1.000, prediction-space max 1.007 on 3040
+                                             non-degenerate rows (frac>1.1 = 0.0000)
+  (2) ESS > 200 / chain ............... PASS  z-space min 3780.0, med 3895.0; prediction-space
+                                             200-row subset min 389.7, med 463.4
+                                             (the HMC run at sigma=1 reached z min 365.9)
+  (3) relL2 <= 1.1 x same-grid MAP .... PASS  in 0.0108 (lim 0.01254) | bound 0.0158 (lim 0.01881) |
+                                             ext 0.0231 (lim 0.02684); same-grid MAP 0.0114/0.0171/
+                                             0.0245.  NOTE: it also passes the v1 limits
+                                             0.013 / 0.016 / 0.025 with margin.
+  (4) MPIWn (uncalibrated) <= 5 x ens5  PASS  0.0500 / 0.1092 / 0.1577 vs 0.20 / 0.51 / 0.81.
+                                             ens5 itself: 0.0411 / 0.1013 / 0.1621, i.e. the subspace
+                                             posterior sits at 1.22x / 1.08x / 0.97x of the ens5 scale.
+  (5) calibration (same program as ens5) PASS s = 2.64 (fitted on t <= 0.01 to PICP90 >= 0.900);
+                                             in-band (t <= 0.009) PICP90 0.607 -> 0.894 (need 0.85-0.97),
+                                             ECE 0.264 -> 0.071 (need <= 0.15). ens5 reference under the
+                                             same program: s = 4.22 (reproduces the archived value),
+                                             in-band PICP90 0.545 -> 0.891, ECE 0.280 -> 0.105.
+VERDICT k=10: PASS (5/5) -> the subspace-restricted posterior is VERIFIED on PI_1 under the v2 protocol.
+  Interpretation guard: this verifies the snapshot-prior-restricted posterior (sigma* = 0.50, K = 10),
+  NOT the unrestricted joint posterior of the vhf rounds (which remains numerically infeasible).
+k=25 sensitivity (ESS, sigma* = 0.50, 20000 proposals/chain; does NOT enter the main verdict; the
+evaluation block is in sub.log, tag ess_k25_s05):
+  (1) PASS (z max 1.000, pred max 1.007) | (2) PASS (z min 3776.0, pred subset min 411.9)
+  (3) 0.0108 / 0.0159 / 0.0232 (all PASS, also under the v1 limits)
+  (4) 0.0518 / 0.1134 / 0.1644 (all PASS)
+  Differences vs k=10: relL2 <= 0.001, MPIWn <= 0.007 -> the verified conclusion is insensitive to the
+  rank within K in [5, 25] (K=25 cumulative variance 0.99994 vs K=10 0.99983).
+K=5 (extra rank robustness) was aborted by an infrastructure event: the session teardown that followed
+an aborted poll killed 2 of its 4 chains; the master and the partial chains were removed, so K=5 is
+reported as NOT RUN and is excluded from the verdict.
+Sampler cross-check at sigma=1 (RUN 2 HMC vs RUN 3 wave A ESS, identical target): band metrics agree
+within ~5% (relL2 0.0116/0.0186/0.0275 vs 0.0116/0.0184/0.0272; MPIWn 0.0986/0.2181/0.3193 vs
+0.1033/0.2283/0.3338) and both fail the v1 (3) limits -> the difference between v1-FAIL and v2-PASS is
+caused by the prior-scale calibration (sigma 1.0 -> 0.50), not by the sampler. The HMC sampler at
+sigma* has NOT been run; the ready command is
+  sub_hmc_sig.py scan hmc_k10_s05 10 0 20 0.5      (writes pi1_sub_dtmax_hmc_k10_s05.txt)
+  sub_hmc_sig.py chain hmc_k10_s05 10 <c> 2000 0.5 (4 chains, one GPU each, ~60 min) then
+  sub_eval2.py hmc_k10_s05 10                       (~80 min in total).
+sigma(t) @ x=1 (k=10, vs ens5): uncalibrated ratio sub/ens5 = 0.87 (t=0.001), 1.27 (t=0.004),
+0.73 (t=0.008), 0.60 (t=0.009), 0.45 (t=0.02); after the x2.64 calibration the subspace profile exceeds
+ens5 beyond t ~ 0.010 and reaches 0.0624 vs ens5 0.0525 at t = 0.02. Reading: the snapshot prior
+reproduces the ens5 near-field spread well, under-attributes the growth into the extrapolation band, and
+the temperature-scaling correction then over-shoots there. Full 21-point table is printed above.

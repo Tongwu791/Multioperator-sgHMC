@@ -1,0 +1,13 @@
+prior predictive check: k=5, 200 draws per sigma, sqrt(lam)=[1.311, 0.268, 0.129, 0.04, 0.015]
+reference MPIWn: ens5 = {'in': 0.0411, 'bound': 0.101, 'ext': 0.1615}
+sigma    |dz|       MPIWn_in   MPIWn_bd   MPIWn_ext  PICP90_in  PICP95_in 
+0.020    0.024      0.0080     0.0180     0.0268     0.188      0.208     
+0.050    0.058      0.0106     0.0233     0.0346     0.213      0.238     
+0.100    0.117      0.0142     0.0307     0.0455     0.252      0.281     
+0.200    0.214      0.0217     0.0469     0.0686     0.318      0.356     
+0.350    0.382      0.0348     0.0755     0.1089     0.425      0.472     
+0.500    0.617      0.0569     0.1238     0.1781     0.571      0.638     
+1.000    1.108      0.1196     0.2675     0.3945     0.804      0.835     
+chosen sigma* = 0.500 (in-band MPIWn target >= 0.040; ens5 level ~0.04, 'or slightly wider')
+sigma* check: |dz| mean=0.617  MPIWn in/bound/ext = 0.0569 / 0.1238 / 0.1781  PICP90 in/bound/ext = 0.571 / 0.738 / 0.715
+SUB-PRIOR-CHECK-DONE 15s
