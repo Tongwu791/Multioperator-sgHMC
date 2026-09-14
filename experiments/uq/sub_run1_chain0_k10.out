@@ -1,0 +1,6 @@
+k=10  whitened scale sqrt(lam)=[1.311, 0.268, 0.129, 0.04, 0.015, 0.012, 0.009, 0.008, 0.007, 0.007]
+subspace prior: z ~ N(0, I_10)  (theta-theta_MAP ~ N(0, P Lambda P^T)); trace=1.8102e+00
+compiled (250s)
+  prop     0 acc=1.000 dH=+0.014 dt=1.0000 |z|=3.29 xnorm=34.74 (196s)
+  prop    50 acc=0.804 dH=+0.633 dt=1.0000 |z|=3.66 xnorm=34.93 (287s)
+  prop   100 acc=0.772 dH=+0.236 dt=1.0000 |z|=2.69 xnorm=34.79 (379s)

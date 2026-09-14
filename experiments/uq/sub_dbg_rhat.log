@@ -1,0 +1,29 @@
+samples/chain=692 total=2768
+theta finite: True ; |theta| max=2.948e+00 ; nan count=0
+|theta-theta_MAP| max=3.840
+pred finite: True ; |pred| max=2.945e+00 ; nan=0 inf=0
+rows with sd==0: 238 (t=0 rows 10, x=0 rows 168, x=2 rows 69)
+Rhat non-finite rows: 240
+  row    0 (sample 0, t=0.000, x=0.00): sd=0.000e+00 W=0.000e+00 B=0.000e+00 var_est=0.000e+00 R=nan predmax=1.000e+00
+  row   21 (sample 0, t=0.001, x=0.00): sd=0.000e+00 W=0.000e+00 B=0.000e+00 var_est=0.000e+00 R=nan predmax=1.000e+00
+  row   42 (sample 0, t=0.002, x=0.00): sd=0.000e+00 W=0.000e+00 B=0.000e+00 var_est=0.000e+00 R=nan predmax=1.000e+00
+  row   63 (sample 0, t=0.003, x=0.00): sd=0.000e+00 W=0.000e+00 B=0.000e+00 var_est=0.000e+00 R=nan predmax=1.000e+00
+  row   84 (sample 0, t=0.004, x=0.00): sd=0.000e+00 W=0.000e+00 B=0.000e+00 var_est=0.000e+00 R=nan predmax=1.000e+00
+  row  105 (sample 0, t=0.005, x=0.00): sd=0.000e+00 W=0.000e+00 B=0.000e+00 var_est=0.000e+00 R=nan predmax=1.000e+00
+  row  126 (sample 0, t=0.006, x=0.00): sd=0.000e+00 W=0.000e+00 B=0.000e+00 var_est=0.000e+00 R=nan predmax=1.000e+00
+  row  147 (sample 0, t=0.007, x=0.00): sd=0.000e+00 W=0.000e+00 B=0.000e+00 var_est=0.000e+00 R=nan predmax=1.000e+00
+  row  168 (sample 0, t=0.008, x=0.00): sd=0.000e+00 W=0.000e+00 B=0.000e+00 var_est=0.000e+00 R=nan predmax=1.000e+00
+  row  188 (sample 0, t=0.008, x=2.00): sd=0.000e+00 W=0.000e+00 B=0.000e+00 var_est=0.000e+00 R=nan predmax=1.000e+00
+  row  189 (sample 0, t=0.009, x=0.00): sd=0.000e+00 W=0.000e+00 B=0.000e+00 var_est=0.000e+00 R=nan predmax=1.000e+00
+  row  209 (sample 0, t=0.009, x=2.00): sd=0.000e+00 W=0.000e+00 B=0.000e+00 var_est=0.000e+00 R=nan predmax=1.000e+00
+  row  210 (sample 0, t=0.010, x=0.00): sd=0.000e+00 W=0.000e+00 B=0.000e+00 var_est=0.000e+00 R=nan predmax=1.000e+00
+  row  230 (sample 0, t=0.010, x=2.00): sd=0.000e+00 W=0.000e+00 B=0.000e+00 var_est=0.000e+00 R=nan predmax=1.000e+00
+  row  231 (sample 0, t=0.011, x=0.00): sd=0.000e+00 W=0.000e+00 B=0.000e+00 var_est=0.000e+00 R=nan predmax=1.000e+00
+  row  251 (sample 0, t=0.011, x=2.00): sd=0.000e+00 W=0.000e+00 B=0.000e+00 var_est=0.000e+00 R=nan predmax=1.000e+00
+  row  252 (sample 0, t=0.012, x=0.00): sd=0.000e+00 W=0.000e+00 B=0.000e+00 var_est=0.000e+00 R=nan predmax=1.000e+00
+  row  273 (sample 0, t=0.013, x=0.00): sd=0.000e+00 W=0.000e+00 B=0.000e+00 var_est=0.000e+00 R=nan predmax=1.000e+00
+  row  294 (sample 0, t=0.014, x=0.00): sd=0.000e+00 W=0.000e+00 B=0.000e+00 var_est=0.000e+00 R=nan predmax=1.000e+00
+  row  315 (sample 0, t=0.015, x=0.00): sd=0.000e+00 W=0.000e+00 B=0.000e+00 var_est=0.000e+00 R=nan predmax=1.000e+00
+Rhat on finite rows: max=1.0032 med=0.9998 frac>1.1=0.00000
+Rhat by t (median): [(0.0, 0.9993), (0.001, 0.9998), (0.002, 0.9998), (0.003, 0.9998), (0.004, 0.9998), (0.005, 0.9998)]
+SUB-DBG-DONE

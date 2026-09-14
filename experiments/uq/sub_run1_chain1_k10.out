@@ -1,0 +1,8 @@
+k=10  whitened scale sqrt(lam)=[1.311, 0.268, 0.129, 0.04, 0.015, 0.012, 0.009, 0.008, 0.007, 0.007]
+subspace prior: z ~ N(0, I_10)  (theta-theta_MAP ~ N(0, P Lambda P^T)); trace=1.8102e+00
+compiled (278s)
+  prop     0 acc=1.000 dH=+0.008 dt=1.0000 |z|=2.51 xnorm=34.93 (250s)
+  prop    50 acc=0.725 dH=-0.425 dt=1.0000 |z|=3.47 xnorm=34.84 (342s)
+CHAIN k=10 c=1: nprop=67(+0) accepted=45 rate=0.672 dt_final=1.0000 samples=10 status=non-finite z at prop 67 (dt=1.000e+00) wall=373s
+ANOMALY -> wrote /home/wutong/Multioperator-sgHMC-run/student_unified/sub_fail_c1_k10.flag (scene preserved)
+SUB-CHAIN-DONE status=non-finite z at prop 67 (dt=1.000e+00)

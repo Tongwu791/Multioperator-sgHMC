@@ -1,0 +1,69 @@
+PI_1 subspace snapshots: d=45500  MAP=(45500,)  ens members=5
+compiled (20s), Adam from MAP seed=99
+  snap  10/100  step=500  (27s)
+  snap  20/100  step=1000  (29s)
+  snap  30/100  step=1500  (30s)
+  snap  40/100  step=2000  (32s)
+  snap  50/100  step=2500  (34s)
+  snap  60/100  step=3000  (35s)
+  snap  70/100  step=3500  (37s)
+  snap  80/100  step=4000  (39s)
+  snap  90/100  step=4500  (41s)
+  snap 100/100  step=5000  (42s)
+snapshot set: 106 points (100 trajectory + MAP + 5 ens finals)
+centering norms |theta-MAP|: min=0.00 med=1.29 max=2.01
+== PCA eigenvalue spectrum (lambda_i, ratio, cumulative) ==
+  i= 1  lambda=1.7199e+00  ratio=9.4990e-01  cum=0.9499
+  i= 2  lambda=7.1558e-02  ratio=3.9522e-02  cum=0.9894
+  i= 3  lambda=1.6583e-02  ratio=9.1591e-03  cum=0.9986
+  i= 4  lambda=1.5785e-03  ratio=8.7179e-04  cum=0.9995
+  i= 5  lambda=2.1793e-04  ratio=1.2036e-04  cum=0.9996
+  i= 6  lambda=1.3377e-04  ratio=7.3880e-05  cum=0.9997
+  i= 7  lambda=7.3041e-05  ratio=4.0341e-05  cum=0.9997
+  i= 8  lambda=6.0257e-05  ratio=3.3280e-05  cum=0.9997
+  i= 9  lambda=5.0281e-05  ratio=2.7770e-05  cum=0.9998
+  i=10  lambda=4.3699e-05  ratio=2.4135e-05  cum=0.9998
+  i=11  lambda=3.8057e-05  ratio=2.1019e-05  cum=0.9998
+  i=12  lambda=3.6760e-05  ratio=2.0303e-05  cum=0.9998
+  i=13  lambda=3.1209e-05  ratio=1.7237e-05  cum=0.9998
+  i=14  lambda=2.8065e-05  ratio=1.5500e-05  cum=0.9999
+  i=15  lambda=2.1285e-05  ratio=1.1755e-05  cum=0.9999
+  i=16  lambda=1.7308e-05  ratio=9.5590e-06  cum=0.9999
+  i=17  lambda=1.5060e-05  ratio=8.3179e-06  cum=0.9999
+  i=18  lambda=1.2499e-05  ratio=6.9034e-06  cum=0.9999
+  i=19  lambda=1.1515e-05  ratio=6.3600e-06  cum=0.9999
+  i=20  lambda=1.1098e-05  ratio=6.1293e-06  cum=0.9999
+  i=21  lambda=1.0511e-05  ratio=5.8053e-06  cum=0.9999
+  i=22  lambda=8.5638e-06  ratio=4.7298e-06  cum=0.9999
+  i=23  lambda=7.8982e-06  ratio=4.3622e-06  cum=0.9999
+  i=24  lambda=7.1310e-06  ratio=3.9385e-06  cum=0.9999
+  i=25  lambda=6.8500e-06  ratio=3.7832e-06  cum=0.9999
+  i=26  lambda=6.4941e-06  ratio=3.5867e-06  cum=0.9999
+  i=27  lambda=6.0246e-06  ratio=3.3274e-06  cum=0.9999
+  i=28  lambda=5.8844e-06  ratio=3.2500e-06  cum=0.9999
+  i=29  lambda=5.5049e-06  ratio=3.0403e-06  cum=0.9999
+  i=30  lambda=5.4294e-06  ratio=2.9987e-06  cum=0.9999
+  i=31  lambda=4.9731e-06  ratio=2.7466e-06  cum=0.9999
+  i=32  lambda=4.6258e-06  ratio=2.5548e-06  cum=0.9999
+  i=33  lambda=4.4000e-06  ratio=2.4301e-06  cum=0.9999
+  i=34  lambda=4.1506e-06  ratio=2.2924e-06  cum=0.9999
+  i=35  lambda=4.0077e-06  ratio=2.2135e-06  cum=1.0000
+  i=36  lambda=3.5476e-06  ratio=1.9593e-06  cum=1.0000
+  i=37  lambda=3.3412e-06  ratio=1.8454e-06  cum=1.0000
+  i=38  lambda=3.2761e-06  ratio=1.8094e-06  cum=1.0000
+  i=39  lambda=3.2155e-06  ratio=1.7759e-06  cum=1.0000
+  i=40  lambda=3.0758e-06  ratio=1.6988e-06  cum=1.0000
+  i=41  lambda=2.8446e-06  ratio=1.5711e-06  cum=1.0000
+  i=42  lambda=2.8097e-06  ratio=1.5518e-06  cum=1.0000
+  i=43  lambda=2.6992e-06  ratio=1.4908e-06  cum=1.0000
+  i=44  lambda=2.6081e-06  ratio=1.4405e-06  cum=1.0000
+  i=45  lambda=2.4994e-06  ratio=1.3804e-06  cum=1.0000
+  i=46  lambda=2.4653e-06  ratio=1.3616e-06  cum=1.0000
+  i=47  lambda=2.3916e-06  ratio=1.3209e-06  cum=1.0000
+  i=48  lambda=2.3275e-06  ratio=1.2855e-06  cum=1.0000
+  i=49  lambda=2.2993e-06  ratio=1.2699e-06  cum=1.0000
+  i=50  lambda=2.0876e-06  ratio=1.1530e-06  cum=1.0000
+truncation at k: k=1 cum=0.9499  k=2 cum=0.9894  k=5 cum=0.9996  k=10 cum=0.9998  k=25 cum=0.9999  k=50 cum=1.0000
+perturbation scale sqrt(lambda_i) for i<=10: [1.311, 0.268, 0.129, 0.04, 0.015, 0.012, 0.009, 0.008, 0.007, 0.007]
+saved pi1_sub_snap_full.npz (19.5 MB) and pi1_sub_pca.npz (4.7 MB)
+SUB-SNAP-DONE 50s

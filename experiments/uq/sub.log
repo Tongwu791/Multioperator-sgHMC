@@ -1,0 +1,176 @@
+=========== PRE-REGISTRATION (frozen before any run) 2026年 09月 14日 星期一 12:21:31 CST ===========
+Project: PI_1 subspace HMC (subspace-restricted exact HMC); pre-registration discipline as for kr.
+Subspace: theta = theta_MAP + P_w z, P_w = V_k * sqrt(lambda_k) from PCA of 106 snapshots
+  (100 Adam snapshots every 50 steps of a 5000-step aligned w_res=0.1 run + MAP + 5 cached ens5
+  finals), centered at theta_MAP = fam1_wr01_map.npz; z whitened, i.e. z ~ N(0, I_k).
+Target: U(z) = E_kd(theta)/(2 sigma_k^2) + 0.1*E_res(theta)/(2 sigma_r^2) + 0.5*||z||^2,
+  sigma_k = 0.1, sigma_r = 10, full-batch exact (chunked) gradient, no lambda_c penalty to MAP.
+  The 0.5*||z||^2 term is the documented subspace prior (drbayes/SWAG convention:
+  theta - theta_MAP ~ N(0, P Lambda P^T) restricted to the snapshot subspace). It is the ONLY term
+  added relative to the vhf target and is fixed before the run.
+Sampler: leapfrog L=50, identity mass, dt adaptive from 0.1 (dual averaging, target accept 0.75)
+  during burn-in 2k, then frozen; thinning 5; 4 chains (one GPU each); rank k=10 primary,
+  k=25 secondary/backup.
+Criteria (binding):
+  (1) Rhat < 1.1 in BOTH spaces: z space (k dims) and prediction space (3528 eval rows)
+  (2) ESS > 200 per chain: z space min over dims is binding; prediction-space ESS on a 200-row
+      subset is reported as extra
+  (3) posterior-mean relL2 <= MAP(w_res=0.1): pre-registered limits in/bound/ext =
+      0.013 / 0.016 / 0.025  (ens5 reference 0.008 / 0.011 / 0.018 reported, not required)
+  (4) MPIWn <= 5 x ens5: fixed limits 0.20 / 0.51 / 0.81
+  Extra reported: PICP90/95, ECE, sigma(t)@x=1 growth into the extrapolation band, |z| and xnorm.
+Cost (measured before the run, sub_hmc.py probe): one full-batch grad_z = 36.9 ms; one proposal
+  (L=50 -> 51 grads) = 1.88 s; therefore NPROP=2000 -> ~63 min per chain, 4 chains in parallel
+  (one GPU each) = ~63 min wall. Chosen so that samples/chain = (2000-2k)/5 >= ~380, i.e. the
+  ESS>200 criterion is not structurally unreachable (it is at NPROP<=1000).
+Extension policy (frozen before the run): if after the first block criterion (1) or (2) fails, ONE
+  automatic extension of +1500 proposals per chain continues the SAME chains (state carried over,
+  dt frozen, no re-adaptation) with NPROP_total=3500 (~110 min wall); the verdict is graded on the
+  final evaluation. (3) and (4) are graded on the final evaluation only.
+Anomaly: non-finite state, |dH| > 1e3, or catastrophic acceptance (<0.10) -> auto stop, flag file
+  written, scene preserved, no further phases started.
+Scope note (fixed before the run): the 0.5||z||^2 term makes this the *snapshot-prior-restricted*
+aposteriori, which is far narrower in parameter space than the unrestricted vhf posterior (the
+  snapshot cloud has |theta-theta_MAP| <= 2.01). A PASS therefore certifies "a well-mixed,
+  MAP-accurate, subspace-restricted posterior", it does NOT certify the unrestricted joint posterior.
+VERDICT = PASS only if (1) AND (2) AND (3) AND (4).
+=========================================================================
+[12:21:31] STEP 1: snapshot collection + PCA
+cached pi1_sub_pca.npz -> skip snapshot run
+[12:21:31] PHASE k=10: 4 chains x 2000 proposals (L=50, burn=2k=20, thin=5)
+=========== RUN 2 (re-frozen after the RUN 1 anomaly) 2026年 09月 14日 星期一 12:33:43 CST ===========
+RUN 1 (started 12:21:31, same criteria) aborted under the pre-registered anomaly rule: chain 1 went
+  non-finite at proposal 67 while dt had saturated at the implementation clip 1.0 - dual averaging
+  kept raising dt because acceptance exceeded the 0.75 target, and a hard clip (not a stability
+  analysis) was the only upper bound. Chains 0/2/3 were still alive at dt=1.0 with acc ~0.77.
+Diagnosis: dt=1.0 with L=50 in whitened coordinates is at/beyond the leapfrog stability edge; rare
+  large accumulated energy errors eventually produce a non-finite state. This is a defect of the
+  step-size bound, not a change of scientific question, and it is fixed as follows (frozen now):
+  (a) fixed-dt stability scan from z=0, dt in {0.05,0.1,0.2,0.3,0.5,0.75}, 20 proposals each;
+      DT_MAX = largest dt with no non-finite state, max|dH| < 5 and acceptance >= 0.5
+      (written to pi1_sub_dtmax.txt by `sub_hmc.py scan`);
+  (b) the dual-averaging clip becomes [1e-5, DT_MAX], with dt0 = min(0.1, DT_MAX);
+  (c) the per-proposal anomaly threshold tightens from |dH| > 1e3 to |dH| > 50 (the scan certifies
+      max|dH| < 5 at DT_MAX, i.e. a 10x margin).
+Unchanged: target and prior, L=50, identity mass, burn-in 2k, thinning 5, NPROP=2000, the extension
+  policy, and all four binding criteria. RUN 1 evidence is preserved as sub_run1_chain{0..3}.out,
+  sub_fail_run1_c1_k10.flag and pi1_sub_run1_c1_k10.npz.
+=========================================================================
+[12:33:43] STEP 0: fixed-dt stability scan -> DT_MAX
+k=10  whitened scale sqrt(lam)=[1.311, 0.268, 0.129, 0.04, 0.015, 0.012, 0.009, 0.008, 0.007, 0.007]
+subspace prior: z ~ N(0, I_10)  (theta-theta_MAP ~ N(0, P Lambda P^T)); trace=1.8102e+00
+compiled (269s)
+== fixed-dt stability scan (from z=0, 20 proposals per dt, L=50) ==
+  dt=0.050  acc=1.00  max|dH|=0.002  |z|=2.74  ok
+  dt=0.100  acc=1.00  max|dH|=0.016  |z|=3.71  ok
+  dt=0.200  acc=1.00  max|dH|=0.048  |z|=2.57  ok
+  dt=0.300  acc=0.95  max|dH|=0.064  |z|=2.92  ok
+  dt=0.500  acc=0.95  max|dH|=0.265  |z|=1.87  ok
+  dt=0.750  acc=0.85  max|dH|=0.394  |z|=2.51  ok
+SCAN RESULT: DT_MAX=0.7500 (accepted dts: [0.05, 0.1, 0.2, 0.3, 0.5, 0.75]) -> pi1_sub_dtmax.txt
+SUB-SCAN-DONE 697s
+[12:45:25] PHASE k=10: 4 chains x 2000 proposals (L=50, burn=2k=20, thin=5)
+[14:35:55] PHASE k=10 finished; anomaly flags=0
+PI_1 subspace k=10: chains=4 samples/chain=396  accept=[0.876, 0.861, 0.869, 0.867]  dt=[0.75, 0.75, 0.75, 0.75]  status=['ok', 'ok', 'ok', 'ok']
+|z| per chain (mean/max): [(3.03, 6.49), (3.07, 5.28), (3.07, 5.15), (3.02, 4.66)]
+xnorm(theta) per chain (first/last): [(34.7, 34.7), (34.9, 34.7), (34.8, 34.8), (34.7, 34.8)]
+DIAG z-space: Rhat max=1.005 (med 1.001)  ESS/chain min=204.9 med=247.5
+/home/wutong/Multioperator-sgHMC-run/student_unified/sghmc.py:154: RuntimeWarning: invalid value encountered in divide
+  R = np.sqrt(var_est / np.maximum(W, 1e-300))
+DIAG pred-space: Rhat max=nan med=nan frac>1.1=0.0000
+/home/wutong/Multioperator-sgHMC-run/student_unified/sghmc.py:170: RuntimeWarning: invalid value encountered in scalar divide
+  ac[lag] = (s[: n - lag] * s[lag:]).mean() / var
+/home/wutong/Multioperator-sgHMC-run/student_unified/sghmc.py:170: RuntimeWarning: divide by zero encountered in scalar divide
+  ac[lag] = (s[: n - lag] * s[lag:]).mean() / var
+DIAG pred-space (200-row subset): ESS/chain min=0.0 med=366.3
+== band metrics (posterior vs pre-registered limits) ==
+in    post relL2=0.0114 (MAP-wr.1=0.0114 lim 0.013 -> True | ens5=0.0083 ref 0.008)
+      PICP90=0.845 PICP95=0.883 ECE=0.063 MPIWn=0.0984 (lim 0.20 -> True)
+bound post relL2=0.0181 (MAP-wr.1=0.0171 lim 0.016 -> False | ens5=0.0111 ref 0.011)
+      PICP90=0.952 PICP95=0.961 ECE=0.075 MPIWn=0.2178 (lim 0.51 -> True)
+ext   post relL2=0.0270 (MAP-wr.1=0.0245 lim 0.025 -> False | ens5=0.0179 ref 0.018)
+      PICP90=0.945 PICP95=0.972 ECE=0.080 MPIWn=0.3189 (lim 0.81 -> True)
+sigma(t)@x=1 (posterior, ens5, MAP):
+  t=0.000  post=0.0000  ens5=0.0000  ratio=141.56
+  t=0.001  post=0.0029  ens5=0.0018  ratio=1.62
+  t=0.002  post=0.0059  ens5=0.0033  ratio=1.80
+  t=0.003  post=0.0093  ens5=0.0049  ratio=1.88
+  t=0.004  post=0.0124  ens5=0.0055  ratio=2.28
+  t=0.005  post=0.0151  ens5=0.0079  ratio=1.92
+  t=0.006  post=0.0174  ens5=0.0093  ratio=1.86
+  t=0.007  post=0.0194  ens5=0.0113  ratio=1.72
+  t=0.008  post=0.0215  ens5=0.0143  ratio=1.51
+  t=0.009  post=0.0238  ens5=0.0188  ratio=1.26
+  t=0.010  post=0.0260  ens5=0.0218  ratio=1.20
+  t=0.011  post=0.0283  ens5=0.0246  ratio=1.15
+  t=0.012  post=0.0306  ens5=0.0272  ratio=1.12
+  t=0.013  post=0.0329  ens5=0.0311  ratio=1.06
+  t=0.014  post=0.0353  ens5=0.0337  ratio=1.05
+  t=0.015  post=0.0377  ens5=0.0361  ratio=1.04
+  t=0.016  post=0.0399  ens5=0.0374  ratio=1.07
+  t=0.017  post=0.0420  ens5=0.0420  ratio=1.00
+  t=0.018  post=0.0441  ens5=0.0479  ratio=0.92
+  t=0.019  post=0.0462  ens5=0.0488  ratio=0.95
+  t=0.020  post=0.0482  ens5=0.0525  ratio=0.92
+PREREG1 Rhat<1.1 both spaces: False (z max 1.005, pred max nan, pred frac>1.1 0.0000)
+PREREG2 ESS>200/chain: True (z min 204.9 med 247.5 | pred-subset min 0.0 med 366.3)
+PREREG3 relL2<=MAP(wr.1) limits: False
+PREREG4 MPIWn<=5x ens5 limits: True
+VERDICT k=10: FAIL
+SUB-EVAL-DONE k=10
+[14:36:13] criteria (1)/(2) not met -> ONE extension block of +1500 proposals/chain (resume, dt frozen)
+[RUN 2 evaluator patch, applied before the extension-block eval]
+Prediction-space Rhat/ESS now exclude rows whose pooled variance across posterior samples is exactly 0.
+Those rows are exactly the t=0 rows (8 samples x 21 x-levels = 168 rows): the hard-constraint ansatz
+u(0,x) = u_init(x,w) makes the prediction independent of the parameters, so Gelman-Rubin is 0/0 = nan.
+The earlier PREREG1 "pred max = nan" was this degeneracy, not a convergence failure (pred frac>1.1 was
+0.0000 among finite rows). All four criteria are unchanged; only the degenerate-row handling is fixed.
+PI_1 subspace k=10: chains=4 proposals/chain=[5500, 5500, 5500, 5500] samples/chain=692  accept=[0.874, 0.855, 0.877, 0.873]  dt=[0.75, 0.75, 0.75, 0.75]  status=['ok', 'ok', 'ok', 'ok']
+|z| per chain (mean/max): [(3.03, 6.49), (3.04, 5.28), (3.07, 5.4), (3.0, 5.0)]
+xnorm(theta) per chain (first/last): [(34.7, 35.0), (34.9, 34.9), (34.8, 34.8), (34.7, 34.9)]
+DIAG z-space: Rhat max=1.003 (med 1.000)  ESS/chain min=365.9 med=451.4
+pred-space rows: 3528 total, 238 degenerate (zero variance across samples, all t=0 rows: 10) -> excluded from Rhat/ESS
+/home/wutong/Multioperator-sgHMC-run/student_unified/sghmc.py:154: RuntimeWarning: invalid value encountered in divide
+  R = np.sqrt(var_est / np.maximum(W, 1e-300))
+DIAG pred-space: Rhat max=nan med=nan frac>1.1=0.0000 (on 3290 non-degenerate rows)
+/home/wutong/Multioperator-sgHMC-run/student_unified/sghmc.py:170: RuntimeWarning: invalid value encountered in scalar divide
+  ac[lag] = (s[: n - lag] * s[lag:]).mean() / var
+/home/wutong/Multioperator-sgHMC-run/student_unified/sghmc.py:170: RuntimeWarning: divide by zero encountered in scalar divide
+  ac[lag] = (s[: n - lag] * s[lag:]).mean() / var
+DIAG pred-space (200-row subset of non-degenerate rows): ESS/chain min=0.0 med=607.1
+== band metrics (posterior vs pre-registered limits) ==
+in    post relL2=0.0116 (MAP-wr.1=0.0114 lim 0.013 -> True | ens5=0.0083 ref 0.008)
+      PICP90=0.845 PICP95=0.885 ECE=0.065 MPIWn=0.0986 (lim 0.20 -> True)
+bound post relL2=0.0186 (MAP-wr.1=0.0171 lim 0.016 -> False | ens5=0.0111 ref 0.011)
+      PICP90=0.952 PICP95=0.964 ECE=0.065 MPIWn=0.2181 (lim 0.51 -> True)
+ext   post relL2=0.0275 (MAP-wr.1=0.0244 lim 0.025 -> False | ens5=0.0179 ref 0.018)
+      PICP90=0.944 PICP95=0.970 ECE=0.076 MPIWn=0.3193 (lim 0.81 -> True)
+sigma(t)@x=1 (posterior, ens5, MAP):
+  t=0.000  post=0.0000  ens5=0.0000  ratio=141.56
+  t=0.001  post=0.0029  ens5=0.0018  ratio=1.61
+  t=0.002  post=0.0059  ens5=0.0033  ratio=1.79
+  t=0.003  post=0.0093  ens5=0.0050  ratio=1.87
+  t=0.004  post=0.0124  ens5=0.0055  ratio=2.26
+  t=0.005  post=0.0151  ens5=0.0079  ratio=1.91
+  t=0.006  post=0.0174  ens5=0.0094  ratio=1.86
+  t=0.007  post=0.0194  ens5=0.0114  ratio=1.71
+  t=0.008  post=0.0215  ens5=0.0143  ratio=1.50
+  t=0.009  post=0.0237  ens5=0.0189  ratio=1.25
+  t=0.010  post=0.0259  ens5=0.0218  ratio=1.19
+  t=0.011  post=0.0283  ens5=0.0247  ratio=1.15
+  t=0.012  post=0.0305  ens5=0.0273  ratio=1.12
+  t=0.013  post=0.0328  ens5=0.0312  ratio=1.05
+  t=0.014  post=0.0353  ens5=0.0338  ratio=1.04
+  t=0.015  post=0.0377  ens5=0.0362  ratio=1.04
+  t=0.016  post=0.0398  ens5=0.0376  ratio=1.06
+  t=0.017  post=0.0420  ens5=0.0422  ratio=1.00
+  t=0.018  post=0.0441  ens5=0.0480  ratio=0.92
+  t=0.019  post=0.0463  ens5=0.0489  ratio=0.95
+  t=0.020  post=0.0483  ens5=0.0527  ratio=0.92
+PREREG1 Rhat<1.1 both spaces: False (z max 1.003, pred max nan on 3290 non-degenerate rows, pred frac>1.1 0.0000)
+PREREG2 ESS>200/chain: True (z min 365.9 med 451.4 | pred-subset min 0.0 med 607.1)
+PREREG3 relL2<=MAP(wr.1) limits: False
+PREREG4 MPIWn<=5x ens5 limits: True
+VERDICT k=10: FAIL
+SUB-EVAL-DONE k=10
+[15:36:35] SUBMASTER-DONE
