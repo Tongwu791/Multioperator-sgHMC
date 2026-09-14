@@ -57,9 +57,30 @@
 - 若未来需要抗中断，可在 `sub_ess.py` 中每 N proposals 落一次盘（增加约 1 行 I/O + 约定合并逻辑，
   属于新功能，尚未实现）。
 
-## 3. 若要把"2 卡 × 两波"策略用于后续（例如 σ\* 处的 HMC 对照）
+## 4. 第二次核验（2026-09-14 17:49，`sub_gpu_audit.sh`）
 
-- ESS 版：直接 `sub_ess_2gpu.sh`。
+请求"GPU2/GPU3 上的链立即停止并释放、GPU0/GPU1 继续跑"到达后再次全量审计（`nvidia-smi` UUID→卡号 +
+逐 PID `ps` + 全部 wutong 进程的 `/proc/PID/environ` CUDA_VISIBLE_DEVICES 扫描）：
+
+| 卡 | 显存 | compute app 占用者 | 我方（wutong）链进程 |
+|---|---|---|---|
+| GPU0 | 1926 MiB | `liuyuch+` ipykernel ×2 | 无 |
+| GPU1 | 15 MiB | 无 | 无 |
+| **GPU2** | **15 MiB** | **无** | **无** |
+| GPU3 | 4586 MiB | `xinruya+` `main_curriculum_fft.py` | 无 |
+
+- `sub_gpu_audit.sh` 的 "ALL wutong processes and their CUDA_VISIBLE_DEVICES" 段只列出审计脚本自身；
+  `sub_(ess|hmc|snap|prior|eval|master)` 与 `chain` 的匹配结果均为 **(none)**。
+- 结论：**GPU2 上无任何我方进程，GPU3 上唯一的进程属其他用户**。因此"停 GPU2/GPU3 的链"无对象，
+  也**未执行任何 kill**（不触碰他人进程）。该时点我方 GPU 占用为 0。
+- 顺带清理：一个 13 天前遗留的空转 watcher
+  `bash -c while pgrep -f 'python student_extrap_multidomain' ...; do sleep 60; done`（PID 3356588，
+  非采样链、不占 GPU、不属于子空间实验）已 kill；清理后审计复跑结果不变。
+- 现场与中间产物全部保留并已入库（`948caf1`、`f0944ae`、`805d154`）：12 个链 npz、12 个链 out、
+  `pi1_sub_uq_ess_k10_s1/k10_s05/k25_s05.npz`、`pi1_sub_calib_v2.npz`、`sub.log`、`sub_v2.log`；
+  服务器端完整快照矩阵 `pi1_sub_snap_full.npz`（19.5 MB）亦保留。
+
+## 3. 若要把"2 卡 × 两波"策略用于后续（例如 σ\* 处的 HMC 对照）- ESS 版：直接 `sub_ess_2gpu.sh`。
 - HMC 版（σ\*=0.5 对照，脚本 `sub_hmc_sig.py` 已备）：先扫描
   `sub_hmc_sig.py scan hmc_k10_s05 10 0 20 0.5`（约 6–7 min，写 `pi1_sub_dtmax_hmc_k10_s05.txt`），
   再两波各两条链 `CUDA_VISIBLE_DEVICES=<A|B> sub_hmc_sig.py chain hmc_k10_s05 10 <c> 2000 0.5`
