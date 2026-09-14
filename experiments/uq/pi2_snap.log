@@ -1,0 +1,37 @@
+PI_2 snapshot run: d=45500, compiled 18s
+  snap  20/100 step=1000 (28s)
+  snap  40/100 step=2000 (32s)
+  snap  60/100 step=3000 (36s)
+  snap  80/100 step=4000 (39s)
+  snap 100/100 step=5000 (42s)
+PI_2 snapshot set: 106 points (100 trajectory + MAP + 5 ens finals)
+centering |theta-MAP|: min=0.00 med=1.77 max=3.06
+== PI_2 PCA spectrum (lambda, ratio, cumulative) ==
+  i= 1 lambda=3.6743e+00 ratio=9.7829e-01 cum=0.9783
+  i= 2 lambda=6.9055e-02 ratio=1.8386e-02 cum=0.9967
+  i= 3 lambda=7.2239e-03 ratio=1.9234e-03 cum=0.9986
+  i= 4 lambda=1.1023e-03 ratio=2.9348e-04 cum=0.9989
+  i= 5 lambda=7.2088e-04 ratio=1.9194e-04 cum=0.9991
+  i= 6 lambda=5.3963e-04 ratio=1.4368e-04 cum=0.9992
+  i= 7 lambda=3.7166e-04 ratio=9.8956e-05 cum=0.9993
+  i= 8 lambda=2.7476e-04 ratio=7.3158e-05 cum=0.9994
+  i= 9 lambda=2.5596e-04 ratio=6.8152e-05 cum=0.9995
+  i=10 lambda=2.1083e-04 ratio=5.6134e-05 cum=0.9995
+  i=11 lambda=1.8387e-04 ratio=4.8958e-05 cum=0.9996
+  i=12 lambda=1.6799e-04 ratio=4.4728e-05 cum=0.9996
+  i=13 lambda=1.2922e-04 ratio=3.4406e-05 cum=0.9997
+  i=14 lambda=1.0587e-04 ratio=2.8189e-05 cum=0.9997
+  i=15 lambda=8.5270e-05 ratio=2.2704e-05 cum=0.9997
+  i=16 lambda=7.7998e-05 ratio=2.0767e-05 cum=0.9997
+  i=17 lambda=7.0015e-05 ratio=1.8642e-05 cum=0.9997
+  i=18 lambda=5.9729e-05 ratio=1.5903e-05 cum=0.9998
+  i=19 lambda=5.3091e-05 ratio=1.4136e-05 cum=0.9998
+  i=20 lambda=5.2100e-05 ratio=1.3872e-05 cum=0.9998
+  i=21 lambda=4.6699e-05 ratio=1.2434e-05 cum=0.9998
+  i=22 lambda=4.0587e-05 ratio=1.0807e-05 cum=0.9998
+  i=23 lambda=3.8374e-05 ratio=1.0217e-05 cum=0.9998
+  i=24 lambda=3.4106e-05 ratio=9.0810e-06 cum=0.9998
+  i=25 lambda=2.9247e-05 ratio=7.7873e-06 cum=0.9998
+cumulative at k: k=1 0.9783  k=2 0.9967  k=3 0.9986  k=5 0.9991  k=10 0.9995  k=25 0.9998
+sqrt(lambda) i<=10: [1.917, 0.263, 0.085, 0.033, 0.027, 0.023, 0.019, 0.017, 0.016, 0.015]
+PI_2 SUB-FAM-SNAP-DONE 52s

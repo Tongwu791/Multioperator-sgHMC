@@ -1,0 +1,18 @@
+=========== PI_2 subspace v2 protocol (frozen before the run) ===========
+Protocol identical to PI_1 v2, no per-family tuning:
+  data/target: family_uq2.build(2) (KD 88560 rows, RES 30000 rows; ffun=-5u^2, gfun=5s^2, labf=x^2)
+  sigma_k = 0.1 (SIGK2=1e-2), sigma_r = 10 (SIGR2=1e2), w_res = 0.1; full-batch chunked (CHUNK=2000)
+  subspace: 106 snapshots (100 Adam snapshots every 50 steps of a 5000-step wr=.1 run from MAP,
+            + family MAP + 5 ens5 finals), centered at fam2_wr01_map.npz, PCA whiten to K=10
+  sigma* frozen by the prior predictive check of this file's sibling log pi2_prior.log:
+            ens5 in-band MPIWn = 0.0671; prior in-band MPIWn 0.0393 at sigma=0.5 and 0.0976 at
+            sigma=1.0 -> smallest grid sigma meeting/exceeding the ens5 level: sigma* = 1.0
+            (grid identical to PI_1's: 0.02/0.05/0.1/0.2/0.35/0.5/1.0; interpolation to exactly
+             0.0671 would suggest ~0.74 - recorded for transparency, not used, to keep the grid
+             protocol identical across families)
+  sampler: ESS, 20000 proposals/chain, burn-in 2k = 20, thinning 5, 4 chains
+  criteria: (1) Rhat<1.1 both spaces (2) ESS>200/chain z-space binding (3) relL2 <= 1.1 x same-grid MAP
+            (4) MPIWn <= 5 x ens5 (5) after in-domain temperature scaling: in-band PICP90 in [0.85,0.97]
+            and in-band ECE <= 0.15
+  hardware: GPU1 and GPU2 only (GPU0/GPU3 belong to other users - untouched), <=2 concurrent chains,
+            two waves of two chains via sub_queue_2gpu.sh; anomaly flag stops the queue.

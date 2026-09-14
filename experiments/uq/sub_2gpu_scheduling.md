@@ -36,13 +36,25 @@
 
 ## 2. 已交付的调度工具（已上传服务器，**未启动**）
 
+0. **事故与修复（2026-09-15 00:57–01:00，重要）**：`sub_queue_2gpu.sh` 首版注释声称"每链只 pin 到
+   gpuA/gpuB"，但 case 分支里**没有** `CUDA_VISIBLE_DEVICES=` 前缀 → 启动的链能看到全部 4 张卡，
+   JAX 默认预分配把 **18.5 GB 落在 GPU0**（该卡有他人 ipykernel），并在 GPU1/2/3 各留 ~400 MB 碎片。
+   发现方式：nvidia-smi 显示 GPU0 1926 MiB → 23925 MiB，且同一 PID 出现在多张卡上。
+   处置：立即 kill 误置进程与无 pin 的旧队列；GPU0 恢复 1926 MiB、GPU3 恢复 15 MiB，**未影响他人进程**。
+   修复：(a) 分支加 `CUDA_VISIBLE_DEVICES=${GPUS[$slot]}` 前缀；(b) 新增**硬校验**——启动 3 秒后读
+   `/proc/<pid>/environ` 核对 pin，不符则 kill 并 `exit 5`；(c) 异常标志判定改为**只检查本任务表 tag 的 flag**
+   （此前会被 PI_1 的证据文件 `sub_fail_run1_c1_k10.flag` 误停）。验证：日志出现
+   `GUARD ok: pid … pinned to GPU 1/2`，nvidia-smi 中 GPU0/GPU3 保持 1926/15 MiB。
+   教训：任何"按卡隔离"的承诺都必须有**运行时校验**（与 vhf 轮"探针必须看漂移率"同类：声明与实现的
+   差距只能靠测量暴露）。
+
 1. `sub_ess_2gpu.sh <tag> <k> <sigma> <nprop> <gpuA> <gpuB>`
    在同一对 GPU 上分两波跑 4 条链（wave1 = c0,c1 → wait → wave2 = c2,c3 → wait → eval），
    四链配置完全相同，故 4 链 R-hat 仍然有效；相对 4 卡并行的唯一代价是墙钟翻倍。
    例（k=10, σ\*=0.50，仅用 GPU1/2，约 2 × 20–25 min ≈ 45–55 min 含评估）：
    `nohup bash sub_ess_2gpu.sh ess_k10_s05b 10 0.5 20000 1 2 >> sub_v2.log 2>&1 &`
 2. `sub_kill_gpu.sh <gpu_id> [pattern]`——**按 CUDA_VISIBLE_DEVICES 精确匹配**停链：
-   `CUDA_VISIBLE_DEVICES` 不出现在进程命令行里（`ps`/`pgrep` 匹配不到），唯一精确来源是
+   `CUDA_VISIBLE_DEVICES` 不出现在进程命令行（`ps`/`pgrep` 匹配不到），唯一精确来源是
    `/proc/<pid>/environ`；脚本逐个打印 `pid / gpu / 启动时间 / 命令行` 作为证据后再 kill，
    绝不会波及其他用户或其他卡上的进程。默认 pattern = `sub_ess.py chain|sub_hmc_sig.py chain`。
 

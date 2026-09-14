@@ -1,0 +1,6 @@
+# PI_2 subspace v2 wave tasks (GPU1/GPU2 only, <=2 concurrent) — tag pi2_k10_s1, sigma*=1.0
+# format: <sampler> <tag> <k> <sigma> <nprop> <chain> <fam>
+famess pi2_k10_s1 10 1.0 20000 0 2
+famess pi2_k10_s1 10 1.0 20000 1 2
+famess pi2_k10_s1 10 1.0 20000 2 2
+famess pi2_k10_s1 10 1.0 20000 3 2
