@@ -1,0 +1,12 @@
+PI_3 prior predictive check: k=10 draws/sigma=200
+ens5 reference MPIWn: in 0.0642 / bound 0.1414 / ext 0.2219
+sigma   |dz|     MPIWn_in   MPIWn_bd   MPIWn_ext 
+0.020   0.027    0.0079     0.0176     0.0270    
+0.050   0.066    0.0105     0.0240     0.0374    
+0.100   0.131    0.0160     0.0393     0.0622    
+0.200   0.273    0.0269     0.0671     0.1080    
+0.350   0.475    0.0459     0.1155     0.1860    
+0.500   0.709    0.0724     0.1793     0.2886    
+1.000   1.197    0.1468     0.3543     0.5724    
+PI_3 chosen sigma* = 0.500 (smallest grid sigma with prior in-band MPIWn >= ens5 in-band 0.0642)
+PI_3 SUB-FAM-PRIOR-DONE 14s

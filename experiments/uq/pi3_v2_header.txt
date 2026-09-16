@@ -1,0 +1,25 @@
+=========== PI_3 subspace v2 protocol (frozen before the run) ===========
+Protocol identical to PI_1 v2 / PI_2 v2, no per-family tuning:
+  data/target: family_uq2.build(3) = UNIFIED FIXED (signfix) convention
+               f = -u(1-u), g(u) = -s(1-s), residual label = sin(x)
+               (see experiments/README.md section 1: the student-side sign flip +u0(1-u0) -> -u0(1-u0);
+                this is the fixed convention, err1 0.0225 vs 0.0281 unfixed)
+  sigma_k = 0.1 (SIGK2=1e-2), sigma_r = 10 (SIGR2=1e2), w_res = 0.1; full-batch chunked (CHUNK=2000)
+  subspace: 106 snapshots (100 Adam snapshots every 50 steps of a 5000-step wr=.1 run from MAP
+            + family MAP fam3_wr01_map.npz + 5 ens5 finals), PCA whiten to K=10
+            spectrum: cumulative variance k=1 0.9882, k=2 0.9979, k=3 0.9991, k=5 0.9994,
+            k=10 0.9997, k=25 0.9999; sqrt(lambda) i<=10 = 1.622, 0.161, 0.057, 0.021, ...
+  sigma* frozen by the prior predictive check in pi3_prior.log:
+            ens5 in-band MPIWn = 0.0642; prior in-band MPIWn 0.0459 at sigma=0.35 and 0.0724 at
+            sigma=0.50 -> smallest grid sigma meeting/exceeding the ens5 level: sigma* = 0.50
+            (prior bandwidth 1.13x ens5 in-band; grid identical to PI_1/PI_2)
+  sampler: ESS, 20000 proposals/chain, burn-in 2k = 20, thinning 5, 4 chains
+  criteria: (1) Rhat<1.1 both spaces (2) ESS>200/chain z-space binding (3) relL2 <= 1.1 x same-grid MAP
+            (4) MPIWn <= 5 x ens5 (5) after in-domain temperature scaling: in-band PICP90 in [0.85,0.97]
+            and in-band ECE <= 0.15
+  hardware: GPU1 and GPU3 (both verified free of other users at launch time). DEVIATION NOTE: the
+            original instruction named GPU1/GPU2, but at launch GPU2 hosts another user's 1.5 GB
+            process (liuyuch+ ipykernel, 13 h) while GPU3 is free; to keep the "only cards free of
+            other users" intent, GPU1+GPU3 are used. Runtime pin guard verifies each chain's
+            CUDA_VISIBLE_DEVICES via /proc/<pid>/environ and aborts on mismatch.
+            <=2 concurrent chains, two waves of two chains via sub_queue_2gpu.sh; anomaly flag stops.

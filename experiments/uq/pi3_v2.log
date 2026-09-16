@@ -1,0 +1,57 @@
+=========== PI_3 subspace v2 protocol (frozen before the run) ===========
+Protocol identical to PI_1 v2 / PI_2 v2, no per-family tuning:
+  data/target: family_uq2.build(3) = UNIFIED FIXED (signfix) convention
+               f = -u(1-u), g(u) = -s(1-s), residual label = sin(x)
+               (see experiments/README.md section 1: the student-side sign flip +u0(1-u0) -> -u0(1-u0);
+                this is the fixed convention, err1 0.0225 vs 0.0281 unfixed)
+  sigma_k = 0.1 (SIGK2=1e-2), sigma_r = 10 (SIGR2=1e2), w_res = 0.1; full-batch chunked (CHUNK=2000)
+  subspace: 106 snapshots (100 Adam snapshots every 50 steps of a 5000-step wr=.1 run from MAP
+            + family MAP fam3_wr01_map.npz + 5 ens5 finals), PCA whiten to K=10
+            spectrum: cumulative variance k=1 0.9882, k=2 0.9979, k=3 0.9991, k=5 0.9994,
+            k=10 0.9997, k=25 0.9999; sqrt(lambda) i<=10 = 1.622, 0.161, 0.057, 0.021, ...
+  sigma* frozen by the prior predictive check in pi3_prior.log:
+            ens5 in-band MPIWn = 0.0642; prior in-band MPIWn 0.0459 at sigma=0.35 and 0.0724 at
+            sigma=0.50 -> smallest grid sigma meeting/exceeding the ens5 level: sigma* = 0.50
+            (prior bandwidth 1.13x ens5 in-band; grid identical to PI_1/PI_2)
+  sampler: ESS, 20000 proposals/chain, burn-in 2k = 20, thinning 5, 4 chains
+  criteria: (1) Rhat<1.1 both spaces (2) ESS>200/chain z-space binding (3) relL2 <= 1.1 x same-grid MAP
+            (4) MPIWn <= 5 x ens5 (5) after in-domain temperature scaling: in-band PICP90 in [0.85,0.97]
+            and in-band ECE <= 0.15
+  hardware: GPU1 and GPU3 (both verified free of other users at launch time). DEVIATION NOTE: the
+            original instruction named GPU1/GPU2, but at launch GPU2 hosts another user's 1.5 GB
+            process (liuyuch+ ipykernel, 13 h) while GPU3 is free; to keep the "only cards free of
+            other users" intent, GPU1+GPU3 are used. Runtime pin guard verifies each chain's
+            CUDA_VISIBLE_DEVICES via /proc/<pid>/environ and aborts on mismatch.
+            <=2 concurrent chains, two waves of two chains via sub_queue_2gpu.sh; anomaly flag stops.
+[03:01:37] QUEUE start: gpus=1,3 tasks=sub_queue_pi3.tasks stop_on_flag=1 tags=pi3_k10_s05
+[03:01:37] QUEUE pre-existing flags (ignored, kept as evidence): sub_fail_run1_c1_k10.flag 
+[03:01:37] QUEUE started famess fam=3 pi3_k10_s05 k=10 sigma=0.5 nprop=20000 chain=0 on GPU 1 (pid 2735104)
+[03:01:40] GUARD ok: pid 2735104 pinned to GPU 1
+[03:01:40] QUEUE started famess fam=3 pi3_k10_s05 k=10 sigma=0.5 nprop=20000 chain=1 on GPU 3 (pid 2735457)
+[03:01:43] GUARD ok: pid 2735457 pinned to GPU 3
+[03:20:45] QUEUE started famess fam=3 pi3_k10_s05 k=10 sigma=0.5 nprop=20000 chain=2 on GPU 1 (pid 2741411)
+[03:20:48] GUARD ok: pid 2741411 pinned to GPU 1
+[03:21:08] QUEUE started famess fam=3 pi3_k10_s05 k=10 sigma=0.5 nprop=20000 chain=3 on GPU 3 (pid 2742108)
+[03:21:11] GUARD ok: pid 2742108 pinned to GPU 3
+[03:39:53] QUEUE drained: all tasks finished
+[03:39:53] QUEUE eval tag=pi3_k10_s05 k=10 fam=3 sampler=famess
+PI_3 tag=pi3_k10_s05 k=10 sigma=0.5 proposals/chain=[20000, 20000, 20000, 20000] samples/chain=3996 per-chain=['evals_mean=1.05', 'evals_mean=1.05', 'evals_mean=1.05', 'evals_mean=1.05'] status=['ok', 'ok', 'ok', 'ok']
+PI_3 |z| per chain (mean/max): [(1.54, 2.84), (1.54, 2.8), (1.53, 2.8), (1.53, 3.02)]
+PI_3 xnorm(theta) first/last: [(34.8, 34.7), (34.8, 35.0), (34.8, 34.9), (34.8, 34.8)]
+PI_3 DIAG z-space: Rhat max=1.000 med=1.000 ESS/chain min=3722.5 med=3888.2
+PI_3 DIAG pred-space: Rhat max=1.001 med=1.000 frac>1.1=0.0000 (3040/3528 non-degenerate rows); ESS/chain subset min=447.8 med=488.9
+PI_3 same-grid MAP relL2 = {'in': 0.0258, 'bound': 0.049, 'ext': 0.0804} ; v2 limits (1.1x) = {'in': 0.0284, 'bound': 0.0539, 'ext': 0.0884}
+PI_3 ens5 MPIWn = {'in': 0.0642, 'bound': 0.1414, 'ext': 0.2219} ; v2 limits (5x) = {'in': 0.321, 'bound': 0.7072, 'ext': 1.1097}
+PI_3 in    post relL2=0.0233 (MAP=0.0258 lim 0.0284 -> True | ens5=0.0127) PICP90=0.448 PICP95=0.511 ECE=0.398 MPIWn=0.0654 (lim 0.321 -> True)
+PI_3 bound post relL2=0.0446 (MAP=0.0490 lim 0.0539 -> True | ens5=0.0199) PICP90=0.518 PICP95=0.610 ECE=0.372 MPIWn=0.1625 (lim 0.707 -> True)
+PI_3 ext   post relL2=0.0733 (MAP=0.0804 lim 0.0884 -> True | ens5=0.0344) PICP90=0.554 PICP95=0.668 ECE=0.332 MPIWn=0.2598 (lim 1.110 -> True)
+PI_3 calibration: subspace s=3.54 -> in-band PICP90 0.448->0.892 ECE 0.398->0.057 | ens5 s=5.27 -> PICP90 0.555->0.893 ECE 0.293->0.117
+PI_3 sigma(t)@x=1: t=0.001/0.005/0.01/0.015/0.02 sub=0.0028/0.0112/0.0252/0.0434/0.0635  cal=0.0099/0.0397/0.0890/0.1536/0.2247  ens5=0.0027/0.0101/0.0266/0.0451/0.0631
+PI_3 PREREG1 Rhat<1.1 both spaces: True (z 1.000 / pred 1.001)
+PI_3 PREREG2 ESS>200/chain: True (z min 3722.5 med 3888.2 | pred subset min 447.8 med 488.9)
+PI_3 PREREG3 relL2<=1.1xMAP: True
+PI_3 PREREG4 MPIWn<=5x ens5: True
+PI_3 PREREG5 calibration: True (s=3.54, in-band PICP90 0.892, ECE 0.057)
+PI_3 VERDICT pi3_k10_s05: PASS
+PI_3 SUB-FAM-EVAL-DONE
+[03:40:11] SUB-QUEUE-DONE

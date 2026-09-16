@@ -41,3 +41,29 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/wutong/Multiopera
 [00:59:25] GUARD ok: pid 2363209 pinned to GPU 1
 [00:59:25] QUEUE started famess fam=2 pi2_k10_s1 k=10 sigma=1.0 nprop=20000 chain=1 on GPU 2 (pid 2364386)
 [00:59:28] GUARD ok: pid 2364386 pinned to GPU 2
+[01:17:09] QUEUE started famess fam=2 pi2_k10_s1 k=10 sigma=1.0 nprop=20000 chain=2 on GPU 1 (pid 2369191)
+[01:17:13] GUARD ok: pid 2369191 pinned to GPU 1
+[01:18:53] QUEUE started famess fam=2 pi2_k10_s1 k=10 sigma=1.0 nprop=20000 chain=3 on GPU 2 (pid 2370552)
+[01:18:56] GUARD ok: pid 2370552 pinned to GPU 2
+[01:39:02] QUEUE drained: all tasks finished
+[01:39:02] QUEUE eval tag=pi2_k10_s1 k=10 fam=2 sampler=famess
+PI_2 tag=pi2_k10_s1 k=10 sigma=1.0 proposals/chain=[20000, 20000, 20000, 20000] samples/chain=3996 per-chain=['evals_mean=1.03', 'evals_mean=1.03', 'evals_mean=1.03', 'evals_mean=1.03'] status=['ok', 'ok', 'ok', 'ok']
+PI_2 |z| per chain (mean/max): [(3.07, 5.58), (3.09, 5.92), (3.09, 5.68), (3.09, 5.92)]
+PI_2 xnorm(theta) first/last: [(34.9, 35.0), (34.5, 34.6), (34.9, 34.7), (34.7, 34.6)]
+PI_2 DIAG z-space: Rhat max=1.000 med=1.000 ESS/chain min=3802.6 med=3910.2
+PI_2 DIAG pred-space: Rhat max=1.002 med=1.000 frac>1.1=0.0000 (3040/3528 non-degenerate rows); ESS/chain subset min=433.5 med=478.8
+PI_2 same-grid MAP relL2 = {'in': 0.0247, 'bound': 0.0388, 'ext': 0.0749} ; v2 limits (1.1x) = {'in': 0.0272, 'bound': 0.0427, 'ext': 0.0824}
+PI_2 ens5 MPIWn = {'in': 0.0669, 'bound': 0.1564, 'ext': 0.2505} ; v2 limits (5x) = {'in': 0.3347, 'bound': 0.7819, 'ext': 1.2524}
+PI_2 in    post relL2=0.0248 (MAP=0.0247 lim 0.0272 -> True | ens5=0.0232) PICP90=0.567 PICP95=0.608 ECE=0.291 MPIWn=0.0876 (lim 0.335 -> True)
+PI_2 bound post relL2=0.0369 (MAP=0.0388 lim 0.0427 -> True | ens5=0.0347) PICP90=0.616 PICP95=0.652 ECE=0.234 MPIWn=0.1786 (lim 0.782 -> True)
+PI_2 ext   post relL2=0.0714 (MAP=0.0749 lim 0.0824 -> True | ens5=0.0672) PICP90=0.557 PICP95=0.597 ECE=0.284 MPIWn=0.2794 (lim 1.252 -> True)
+PI_2 calibration: subspace s=3.89 -> in-band PICP90 0.567->0.898 ECE 0.291->0.079 | ens5 s=6.90 -> PICP90 0.435->0.892 ECE 0.379->0.099
+PI_2 sigma(t)@x=1: t=0.001/0.005/0.01/0.015/0.02 sub=0.0031/0.0148/0.0337/0.0490/0.0676  cal=0.0120/0.0575/0.1310/0.1906/0.2629  ens5=0.0022/0.0111/0.0315/0.0549/0.0784
+PI_2 PREREG1 Rhat<1.1 both spaces: True (z 1.000 / pred 1.002)
+PI_2 PREREG2 ESS>200/chain: True (z min 3802.6 med 3910.2 | pred subset min 433.5 med 478.8)
+PI_2 PREREG3 relL2<=1.1xMAP: True
+PI_2 PREREG4 MPIWn<=5x ens5: True
+PI_2 PREREG5 calibration: True (s=3.89, in-band PICP90 0.898, ECE 0.079)
+PI_2 VERDICT pi2_k10_s1: PASS
+PI_2 SUB-FAM-EVAL-DONE
+[01:39:19] SUB-QUEUE-DONE
