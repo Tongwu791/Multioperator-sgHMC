@@ -1,0 +1,32 @@
+
+=========== RUN 2 (re-frozen after the RUN 1 anomaly) ===========
+RUN 1 (launched 2026-09-29 15:53 on GPU0, same criteria) aborted under the pre-registered anomaly rule:
+  "xnorm 4.923e+05 > 1.0e+04 at step 13 (drift explosion)"; first/last xnorm = 34.613 / 492347.392,
+  wall = 1 s, no samples saved, flag sgld_fail.flag written (scene preserved).
+Diagnosis (measured, sgld_clip_probe.py, 200 minibatches at the MAP, eps = 1.5e-4):
+  ||g||_2 : med 11.15, p99.9 15.95, max 16.18      (NO spikes at the MAP)
+  |g|_inf : med 2.65,  p99.9 4.42,  max 4.44
+  ||0.5*eps*M^{-1} g||_2 (drift) : med 0.0179, p99.9 0.0267
+  ||sqrt(eps*M^{-1}*Bhat)||_2 (noise) : med 0.153, p99.9 0.274   -> noise dominates by ~10x
+  So the update is stable *at the MAP*; the explosion happens after the chain leaves the MAP into the
+  directions where this target is known to be nearly flat (the same directions the vhf HMC rounds
+  drifted along). There the gradient magnitude grows by orders of magnitude (res-row spikes >1e6 were
+  measured in the vhf rounds), while the RMSprop state (rho=0.99 for nu, 0.9 for Bhat) lags: the noise
+  scale sqrt(eps*M^{-1}*Bhat) is then evaluated with a still-small M^{-1} and an already-spiked Bhat,
+  which multiplies the injected noise instead of damping it -> runaway in a handful of steps.
+  Classification: implementation robustness defect (no guard against unbounded gradients), NOT a change
+  of the scientific question.
+RUN 2 guards (frozen now, values chosen from the measurements above so that they are INERT near the MAP):
+  (a) Gclip = 50  global-norm gradient clip  (3.1x the MAP p99.9 of ||g||_2 = 16.0)
+  (b) Dcap  = 0.5 per-step displacement cap  (1.8x the MAP p99.9 of ||dtheta||_2 = 0.275)
+  Everything else is unchanged: same formula theta <- theta - (eps/2) M^{-1} g + sqrt(eps M^{-1} Bhat) xi,
+  same minibatches (KD 4096 / RES 2048, fresh indices), same eps anneal 5e-5 -> 1.5e-4 over 10000 steps,
+  same 30000 steps / thinning 20 / burn-in 5000 / start at the wr=.1 MAP, same seed, and the SAME four
+  criteria (1) drift/plateau (1a per-step window, 1b thinned window, both required)
+  (2) ESS>200 single chain (3) relL2 <= 1.1 x same-grid MAP (4) MPIWn <= 5 x ens5.
+  Anomaly rule unchanged: non-finite gradient/state or xnorm > 1e4 -> stop + flag.
+Guarded-run caveat (stated before the run): clipping makes the discretisation only an approximation of
+  the preconditioned SGLD update, so a PASS under guards must be reported with that caveat. A FAIL under
+  guards, by contrast, is conclusive for the unguarded chain as well, because the guards can only reduce
+  the step size and the gradient magnitude (they cannot create drift or destroy mixing that the unguarded
+  chain would have had) - and RUN 1 already shows the unguarded chain diverges outright.

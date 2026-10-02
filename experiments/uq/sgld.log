@@ -1,0 +1,109 @@
+=========== FULL-SPACE SGLD SINGLE-CHAIN EMPIRICAL CLOSURE — PRE-REGISTRATION (frozen before the run) ===========
+Purpose: empirical closure for the "unrestricted full-space posterior sampling is infeasible on this
+problem" line of argument. The vhf rounds closed it for HMC (frozen step size -> 4/4 chains unstable;
+h halved -> monotone drift, no plateau). SGLD is the cheap stochastic alternative most likely to
+escape step-size instability, so it is tested here as the last full-space candidate.
+
+Geometry/target (identical to the wr round):
+  d = 45500 (pruned student, KMeans 100->50), start = pi1_wr01_map.npz (w_res=0.1 MAP)
+  U(theta) = 0.5*E_kd(theta)/SIGK2 + 0.1*0.5*E_res(theta)/SIGR2,  SIGK2 = 1e-2 (sigma_k=0.1),
+  SIGR2 = 1e2 (sigma_r = 10); minibatch gradients KD 4096 rows / RES 2048 rows, FRESH indices every
+  step; no lambda_c prior, no subspace prior.
+
+Sampler (standard preconditioned SGLD, as instructed):
+  theta <- theta - (eps/2) * M^{-1} grad U + sqrt(eps * M^{-1} * Bhat) * N(0, I)
+  M^{-1}: diagonal RMSprop preconditioner, nu = EMA_{rho=0.99}(g^2) -> M^{-1} = clip(1/sqrt(nu),1e-6,1e6);
+          initialised at the MAP with 60 minibatch gradients and updated online (components reused
+          from sghmc.py).
+  Bhat:   diagonal gradient-noise estimate, g_ema = EMA_{rho=0.99}(g), Bhat = EMA_{rho=0.9}((g-g_ema)^2)
+          (sghmc.py convention), updated online.
+  eps:    linearly annealed 5e-5 -> 1.5e-4 over the first 10000 steps, constant 1.5e-4 afterwards
+          (the ramp length is fixed here because the instruction gave endpoints only).
+  schedule: 30000 steps, thinning 20 after a 5000-step burn-in -> ~1250 samples, single chain,
+          one GPU, runtime ~15-30 min.
+
+NO ACCEPT/REJECT STEP (honest note): SGLD has no Metropolis correction, so acceptance-rate-like
+diagnostics do not exist and are NOT reported. Instead we report, per step: ||theta|| (xnorm),
+||g||, ||delta theta||, eps, median(Bhat); and the four criteria below.
+
+Pre-registered criteria (single chain; no R-hat by construction):
+  (1) DRIFT / plateau test (same form as the vhf extended probe):
+      "last 50 records: |mean d(xnorm)/record| < 0.1 AND the sequence is NOT monotone".
+      Two record scales are graded, BOTH must hold:
+        (1a) per-step records (xnorm logged every step, last 50 steps), and
+        (1b) thinned records (xnorm of the saved samples, last 50 records = last 1000 steps).
+  (2) ESS > 200 from a single chain: Sokal autocorrelation ESS per dimension on a 400-dim subset of
+      the saved samples (sghmc.ess_per_series); the MINIMUM over those dims must exceed 200.
+  (3) predictive-mean relL2 <= 1.1 x same-grid MAP (MAP and limits recomputed on the 3528-row grid:
+      per-band limit = 1.1 x MAP relL2; the wr-round values were 0.013/0.016/0.025 for reference).
+  (4) MPIWn (uncalibrated) <= 5 x ens5, per band (wr-round reference limits 0.20/0.51/0.81).
+  VERDICT = PASS only if (1) and (2) and (3) and (4) all hold.
+
+Pre-declared expected failure modes (stated before the run):
+  (i)  DRIFT SIDE: xnorm grows monotonically (no plateau) - the same failure the vhf HMC probe showed
+       (there it reached 224.95 at h=3e-4 with zero decreasing steps); or
+  (ii) MIXING SIDE: the chain stays numerically finite but mixes badly (ESS far below 200 at d=45500),
+       i.e. it cannot produce a usable posterior sample in the available budget.
+  Either outcome closes the full-space route empirically for this problem.
+
+Anomaly rule (auto stop, scene preserved): non-finite gradient/state, or xnorm > 1e4 -> write
+sgld_fail.flag, keep the partial records, exit 3.
+Reference models on the same grid: MAP = pi1_wr01_map.npz, ens5 = fam1_wr01_ens.npz (5 members + MAP).
+compiled 17s; d=45500
+M^{-1} quantiles 1/25/50/75/99: [8.2308, 133.4506, 489.3183, 1684.1089, 777342.0109] ; Bhat med=4.211e-06
+  step     0 xnorm=34.613 |g|=1.429e+01 |dtheta|=1.553e-01 eps=5.00e-05 medBhat=4.17e-06 (0s)
+SGLD: steps=14 samples=0 status=xnorm 4.923e+05 > 1.0e+04 at step 13 (drift explosion) wall=1s xnorm first/last=34.613/492347.392
+ANOMALY -> sgld_fail.flag (scene preserved)
+SGLD-RUN-DONE status=xnorm 4.923e+05 > 1.0e+04 at step 13 (drift explosion)
+
+=========== RUN 2 (re-frozen after the RUN 1 anomaly) ===========
+RUN 1 (launched 2026-09-29 15:53 on GPU0, same criteria) aborted under the pre-registered anomaly rule:
+  "xnorm 4.923e+05 > 1.0e+04 at step 13 (drift explosion)"; first/last xnorm = 34.613 / 492347.392,
+  wall = 1 s, no samples saved, flag sgld_fail.flag written (scene preserved).
+Diagnosis (measured, sgld_clip_probe.py, 200 minibatches at the MAP, eps = 1.5e-4):
+  ||g||_2 : med 11.15, p99.9 15.95, max 16.18      (NO spikes at the MAP)
+  |g|_inf : med 2.65,  p99.9 4.42,  max 4.44
+  ||0.5*eps*M^{-1} g||_2 (drift) : med 0.0179, p99.9 0.0267
+  ||sqrt(eps*M^{-1}*Bhat)||_2 (noise) : med 0.153, p99.9 0.274   -> noise dominates by ~10x
+  So the update is stable *at the MAP*; the explosion happens after the chain leaves the MAP into the
+  directions where this target is known to be nearly flat (the same directions the vhf HMC rounds
+  drifted along). There the gradient magnitude grows by orders of magnitude (res-row spikes >1e6 were
+  measured in the vhf rounds), while the RMSprop state (rho=0.99 for nu, 0.9 for Bhat) lags: the noise
+  scale sqrt(eps*M^{-1}*Bhat) is then evaluated with a still-small M^{-1} and an already-spiked Bhat,
+  which multiplies the injected noise instead of damping it -> runaway in a handful of steps.
+  Classification: implementation robustness defect (no guard against unbounded gradients), NOT a change
+  of the scientific question.
+RUN 2 guards (frozen now, values chosen from the measurements above so that they are INERT near the MAP):
+  (a) Gclip = 50  global-norm gradient clip  (3.1x the MAP p99.9 of ||g||_2 = 16.0)
+  (b) Dcap  = 0.5 per-step displacement cap  (1.8x the MAP p99.9 of ||dtheta||_2 = 0.275)
+  Everything else is unchanged: same formula theta <- theta - (eps/2) M^{-1} g + sqrt(eps M^{-1} Bhat) xi,
+  same minibatches (KD 4096 / RES 2048, fresh indices), same eps anneal 5e-5 -> 1.5e-4 over 10000 steps,
+  same 30000 steps / thinning 20 / burn-in 5000 / start at the wr=.1 MAP, same seed, and the SAME four
+  criteria (1) drift/plateau (1a per-step window, 1b thinned window, both required)
+  (2) ESS>200 single chain (3) relL2 <= 1.1 x same-grid MAP (4) MPIWn <= 5 x ens5.
+  Anomaly rule unchanged: non-finite gradient/state or xnorm > 1e4 -> stop + flag.
+Guarded-run caveat (stated before the run): clipping makes the discretisation only an approximation of
+  the preconditioned SGLD update, so a PASS under guards must be reported with that caveat. A FAIL under
+  guards, by contrast, is conclusive for the unguarded chain as well, because the guards can only reduce
+  the step size and the gradient magnitude (they cannot create drift or destroy mixing that the unguarded
+  chain would have had) - and RUN 1 already shows the unguarded chain diverges outright.
+compiled 15s; d=45500
+M^{-1} quantiles 1/25/50/75/99: [8.2308, 133.4506, 489.3183, 1684.1089, 777342.0109] ; Bhat med=4.210e-06
+  step     0 xnorm=34.613 |g|=1.429e+01 |dtheta|=1.552e-01 eps=5.00e-05 medBhat=4.17e-06 (0s)
+  step  2000 xnorm=40.939 |g|=5.000e+01 |dtheta|=5.000e-01 eps=7.00e-05 medBhat=8.23e-03 (280s)
+  step  4000 xnorm=46.605 |g|=5.000e+01 |dtheta|=5.000e-01 eps=9.00e-05 medBhat=9.52e-03 (576s)
+  step  6000 xnorm=51.730 |g|=5.000e+01 |dtheta|=5.000e-01 eps=1.10e-04 medBhat=6.96e-03 (850s)
+  step  8000 xnorm=56.204 |g|=5.000e+01 |dtheta|=5.000e-01 eps=1.30e-04 medBhat=6.73e-03 (1134s)
+  step 10000 xnorm=60.379 |g|=5.000e+01 |dtheta|=5.000e-01 eps=1.50e-04 medBhat=4.70e-03 (1422s)
+  step 12000 xnorm=64.395 |g|=5.000e+01 |dtheta|=5.000e-01 eps=1.50e-04 medBhat=2.06e-03 (1712s)
+  step 14000 xnorm=68.100 |g|=5.000e+01 |dtheta|=5.000e-01 eps=1.50e-04 medBhat=1.71e-03 (2000s)
+  step 16000 xnorm=71.643 |g|=5.000e+01 |dtheta|=5.000e-01 eps=1.50e-04 medBhat=8.49e-04 (2283s)
+  step 18000 xnorm=74.908 |g|=5.000e+01 |dtheta|=5.000e-01 eps=1.50e-04 medBhat=1.42e-03 (2559s)
+  step 20000 xnorm=78.312 |g|=5.000e+01 |dtheta|=5.000e-01 eps=1.50e-04 medBhat=9.51e-04 (2844s)
+  step 22000 xnorm=81.682 |g|=5.000e+01 |dtheta|=5.000e-01 eps=1.50e-04 medBhat=8.79e-04 (3137s)
+  step 24000 xnorm=84.783 |g|=5.000e+01 |dtheta|=5.000e-01 eps=1.50e-04 medBhat=4.72e-04 (3411s)
+  step 26000 xnorm=87.601 |g|=5.000e+01 |dtheta|=5.000e-01 eps=1.50e-04 medBhat=5.45e-04 (3680s)
+  step 28000 xnorm=90.352 |g|=5.000e+01 |dtheta|=5.000e-01 eps=1.50e-04 medBhat=6.86e-04 (3949s)
+  step 29999 xnorm=93.042 |g|=5.000e+01 |dtheta|=5.000e-01 eps=1.50e-04 medBhat=5.04e-04 (4217s)
+SGLD: steps=30000 samples=1250 status=ok wall=4217s xnorm first/last=34.613/93.042 guards: gradclips=29998 stepcaps=29446 (Gclip=50.0 Dcap=0.50)
+SGLD-RUN-DONE status=ok

@@ -1,0 +1,51 @@
+=========== FULL-SPACE SGLD SINGLE-CHAIN EMPIRICAL CLOSURE — PRE-REGISTRATION (frozen before the run) ===========
+Purpose: empirical closure for the "unrestricted full-space posterior sampling is infeasible on this
+problem" line of argument. The vhf rounds closed it for HMC (frozen step size -> 4/4 chains unstable;
+h halved -> monotone drift, no plateau). SGLD is the cheap stochastic alternative most likely to
+escape step-size instability, so it is tested here as the last full-space candidate.
+
+Geometry/target (identical to the wr round):
+  d = 45500 (pruned student, KMeans 100->50), start = pi1_wr01_map.npz (w_res=0.1 MAP)
+  U(theta) = 0.5*E_kd(theta)/SIGK2 + 0.1*0.5*E_res(theta)/SIGR2,  SIGK2 = 1e-2 (sigma_k=0.1),
+  SIGR2 = 1e2 (sigma_r = 10); minibatch gradients KD 4096 rows / RES 2048 rows, FRESH indices every
+  step; no lambda_c prior, no subspace prior.
+
+Sampler (standard preconditioned SGLD, as instructed):
+  theta <- theta - (eps/2) * M^{-1} grad U + sqrt(eps * M^{-1} * Bhat) * N(0, I)
+  M^{-1}: diagonal RMSprop preconditioner, nu = EMA_{rho=0.99}(g^2) -> M^{-1} = clip(1/sqrt(nu),1e-6,1e6);
+          initialised at the MAP with 60 minibatch gradients and updated online (components reused
+          from sghmc.py).
+  Bhat:   diagonal gradient-noise estimate, g_ema = EMA_{rho=0.99}(g), Bhat = EMA_{rho=0.9}((g-g_ema)^2)
+          (sghmc.py convention), updated online.
+  eps:    linearly annealed 5e-5 -> 1.5e-4 over the first 10000 steps, constant 1.5e-4 afterwards
+          (the ramp length is fixed here because the instruction gave endpoints only).
+  schedule: 30000 steps, thinning 20 after a 5000-step burn-in -> ~1250 samples, single chain,
+          one GPU, runtime ~15-30 min.
+
+NO ACCEPT/REJECT STEP (honest note): SGLD has no Metropolis correction, so acceptance-rate-like
+diagnostics do not exist and are NOT reported. Instead we report, per step: ||theta|| (xnorm),
+||g||, ||delta theta||, eps, median(Bhat); and the four criteria below.
+
+Pre-registered criteria (single chain; no R-hat by construction):
+  (1) DRIFT / plateau test (same form as the vhf extended probe):
+      "last 50 records: |mean d(xnorm)/record| < 0.1 AND the sequence is NOT monotone".
+      Two record scales are graded, BOTH must hold:
+        (1a) per-step records (xnorm logged every step, last 50 steps), and
+        (1b) thinned records (xnorm of the saved samples, last 50 records = last 1000 steps).
+  (2) ESS > 200 from a single chain: Sokal autocorrelation ESS per dimension on a 400-dim subset of
+      the saved samples (sghmc.ess_per_series); the MINIMUM over those dims must exceed 200.
+  (3) predictive-mean relL2 <= 1.1 x same-grid MAP (MAP and limits recomputed on the 3528-row grid:
+      per-band limit = 1.1 x MAP relL2; the wr-round values were 0.013/0.016/0.025 for reference).
+  (4) MPIWn (uncalibrated) <= 5 x ens5, per band (wr-round reference limits 0.20/0.51/0.81).
+  VERDICT = PASS only if (1) and (2) and (3) and (4) all hold.
+
+Pre-declared expected failure modes (stated before the run):
+  (i)  DRIFT SIDE: xnorm grows monotonically (no plateau) - the same failure the vhf HMC probe showed
+       (there it reached 224.95 at h=3e-4 with zero decreasing steps); or
+  (ii) MIXING SIDE: the chain stays numerically finite but mixes badly (ESS far below 200 at d=45500),
+       i.e. it cannot produce a usable posterior sample in the available budget.
+  Either outcome closes the full-space route empirically for this problem.
+
+Anomaly rule (auto stop, scene preserved): non-finite gradient/state, or xnorm > 1e4 -> write
+sgld_fail.flag, keep the partial records, exit 3.
+Reference models on the same grid: MAP = pi1_wr01_map.npz, ens5 = fam1_wr01_ens.npz (5 members + MAP).
