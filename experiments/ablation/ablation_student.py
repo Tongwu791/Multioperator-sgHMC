@@ -5,11 +5,21 @@ Multi-operator DeepONet teacher-student distillation: ablation experiments.
 
 Five ablation arms per equation family m in {1,2,3}:
 
-  arm 1  random-init  + data                                 (labels on t in [0, T_teacher])
-  arm 2  random-init  + data + physics                       (data [0,T_teacher], physics [0,T_stud])
-  arm 3  cluster-init + data + physics          (no KD)
+  arm 1  random-init  + data          (STANDARD DeepONet: branch(u0)+trunk(t,x), no feature net,
+                                       zero teacher knowledge; labels on t in [0, T_teacher])
+  arm 2  random-init  + data + physics (standard DeepONet; data [0,T_teacher], physics [0,T_stud])
+  arm 3  cluster-init + data + physics          (no KD; compressed student arch)
   arm 4  cluster-init + data + KD               (no physics)
   arm 5  cluster-init + data + physics + KD     (full)
+
+Arms 1/2 are the "standard practice" baselines: a plain PI-DeepONet of the same
+trainable size (branch 27,500 + trunk 18,000 = 45,500 params) trained from
+scratch on the single-operator problem -- no frozen teacher feature net, since
+within one family the reaction term f_m(u0) is a deterministic functional of
+u0 and the feature gate carries no information a single-operator branch cannot
+learn. Arms 3-5 keep the shipped architecture (frozen teacher feature gate +
+KMeans-compressed branch/trunk), so A2 -> A3 measures the full value of
+teacher transfer (initialization + feature pathway) under equal physics.
 
 Ground-truth PDEs (x in [0,2], u(x,0) = u_init(x;w), u(0,t)=u(2,t)=1, hard-constraint ansatz):
   m=1: u_t - u_xx - f_1(u) = e^x    f_1(u) = -u
@@ -222,7 +232,9 @@ def student_K_means_prune(branch_params, trunk_params, n_clusters,
 class StudentModel:
     """Same operator_net / losses as the student notebooks, generalised to
     activate/deactivate the data / KD / physics terms via their weights
-    (inactive terms are excluded at trace time)."""
+    (inactive terms are excluded at trace time), and to switch between the
+    compressed-student architecture (frozen teacher feature gate) and a
+    standard single-operator DeepONet (no feature net at all)."""
 
     STUDENT_FEATURE_LAYERS = [M_SENSORS, 50, 50, 50, 50, 50, 50, 100]
     STUDENT_BRANCH_LAYERS = [M_SENSORS, 50, 50, 50, 50, 50, 100, 100]
@@ -231,8 +243,9 @@ class StudentModel:
     def __init__(self, teacher, w_data=0., w_kd=0., w_res=0.,
                  lr=1e-4, student_tail=True, feature_mode='frozen-teacher'):
         self.w_data, self.w_kd, self.w_res = float(w_data), float(w_kd), float(w_res)
-        self.teacher = teacher
+        assert feature_mode in ('none', 'frozen-teacher')
         self.feature_mode = feature_mode
+        self.teacher = teacher
         self.feature_init, self.feature_apply = MLP(self.STUDENT_FEATURE_LAYERS, np.tanh, student_tail)
         self.branch_init, self.branch_apply = MLP(self.STUDENT_BRANCH_LAYERS, np.tanh, student_tail)
         self.trunk_init, self.trunk_apply = MLP(self.STUDENT_TRUNK_LAYERS, np.tanh, student_tail)
@@ -255,9 +268,8 @@ class StudentModel:
         if self.feature_mode == 'frozen-teacher':
             self.fixed_params = teacher_params[0]
             params = (branch_params, trunk_params)
-        else:  # random trainable feature net at the student width
-            feature_rng = random.PRNGKey(seed * 1000 + 33)
-            params = (self.feature_init(feature_rng), branch_params, trunk_params)
+        else:  # 'none': standard DeepONet -- branch(u0) + trunk(t,x) only
+            params = (branch_params, trunk_params)
         self.opt_state = self.opt_init(params)
         return params
 
@@ -267,15 +279,16 @@ class StudentModel:
     # ---- forward ------------------------------------------------------------
     def operator_net(self, params, f, u, t, x, w):
         y = np.stack([t, x], axis=-1)
-        if self.feature_mode == 'frozen-teacher':
+        if self.feature_mode == 'none':
+            # standard single-operator DeepONet: the feature input f (= f_m(u0),
+            # a deterministic functional of u0 within a family) is not used
+            branch_params, trunk_params = params
+            G = np.sum(self.branch_apply(branch_params, u) * self.trunk_apply(trunk_params, y))
+        else:  # frozen teacher feature gate (compressed-student architecture)
             branch_params, trunk_params = params
             I = self.feature_apply(self.fixed_params, f)
-        else:
-            feature_params, branch_params, trunk_params = params
-            I = self.feature_apply(feature_params, f)
-        B = self.branch_apply(branch_params, u)
-        T = self.trunk_apply(trunk_params, y)
-        return (1 - t / TAU) * u_init(x, w) + t / TAU + (t / TAU) * (x * (2 - x) / 4) * np.sum(I * B * T)
+            G = np.sum(I * self.branch_apply(branch_params, u) * self.trunk_apply(trunk_params, y))
+        return (1 - t / TAU) * u_init(x, w) + t / TAU + (t / TAU) * (x * (2 - x) / 4) * G
 
     def residual_net(self, params, family, f, u, t, x, w):
         s = self.operator_net(params, f, u, t, x, w)
@@ -428,12 +441,12 @@ def evaluate_operator(op_net, params, u_test, w_test, family,
 # main
 # --------------------------------------------------------------------------
 ARM_PRESETS = {
-    #            init      w_data w_kd w_res  lr      nIter
-    1: dict(init='random',  w_data=10., w_kd=0., w_res=0., lr=1e-3, niter=50000),
-    2: dict(init='random',  w_data=10., w_kd=0., w_res=1., lr=1e-3, niter=50000),
-    3: dict(init='cluster', w_data=10., w_kd=0., w_res=1., lr=1e-4, niter=5000),
-    4: dict(init='cluster', w_data=10., w_kd=10., w_res=0., lr=1e-4, niter=5000),
-    5: dict(init='cluster', w_data=10., w_kd=10., w_res=1., lr=1e-4, niter=5000),
+    #            init      feature             w_data w_kd  w_res  lr      niter
+    1: dict(init='random',  feature='none',           w_data=10., w_kd=0.,  w_res=0., lr=1e-3, niter=50000),
+    2: dict(init='random',  feature='none',           w_data=10., w_kd=0.,  w_res=1., lr=1e-3, niter=50000),
+    3: dict(init='cluster', feature='frozen-teacher', w_data=10., w_kd=0.,  w_res=1., lr=1e-4, niter=5000),
+    4: dict(init='cluster', feature='frozen-teacher', w_data=10., w_kd=10., w_res=0., lr=1e-4, niter=5000),
+    5: dict(init='cluster', feature='frozen-teacher', w_data=10., w_kd=10., w_res=1., lr=1e-4, niter=5000),
 }
 
 
@@ -454,9 +467,12 @@ def main():
                          "or the tail-tanh-wrapped rebuild of the student notebooks")
     ap.add_argument('--student-tail', choices=['tanh', 'none'], default='tanh',
                     help='student MLP tail activation (notebooks: tanh)')
-    ap.add_argument('--feature', choices=['frozen-teacher', 'random'], default='frozen-teacher',
-                    help="frozen teacher feature net (default, keeps all arms architecturally "
-                         "identical) or a random trainable student-width feature net")
+    ap.add_argument('--feature', choices=['none', 'frozen-teacher'], default=None,
+                    help="default: arm preset. Arms 1/2 use 'none' = standard single-operator "
+                         "DeepONet (branch+trunk, no feature net, zero teacher knowledge); "
+                         "arms 3-5 use 'frozen-teacher' (shipped compressed-student arch). "
+                         "Override e.g. --arm 2 --feature frozen-teacher isolates the pure "
+                         "clustering-init effect (appendix variant)")
     ap.add_argument('--n-train', type=int, default=250)
     ap.add_argument('--n-kd', type=int, default=250)
     ap.add_argument('--p-res', type=int, default=100000)
@@ -470,6 +486,11 @@ def main():
 
     preset = ARM_PRESETS[args.arm]
     init_mode = preset['init']
+    feature_mode = args.feature if args.feature is not None else preset['feature']
+    if init_mode == 'cluster' and feature_mode != 'frozen-teacher':
+        raise ValueError('cluster init inherits the teacher pathway and requires '
+                         "--feature frozen-teacher; standard DeepONet (--feature none) "
+                         'only makes sense with random init (arms 1/2)')
     w_data = args.w_data if args.w_data is not None else preset['w_data']
     w_kd = args.w_kd if args.w_kd is not None else preset['w_kd']
     w_res = args.w_res if args.w_res is not None else preset['w_res']
@@ -526,10 +547,11 @@ def main():
     # ---- student --------------------------------------------------------------
     student = StudentModel(teacher, w_data=w_data, w_kd=w_kd, w_res=w_res, lr=lr,
                            student_tail=(args.student_tail == 'tanh'),
-                           feature_mode=args.feature)
+                           feature_mode=feature_mode)
     student.build_params(init_mode, args.seed, teacher_params, args.kmeans_clusters)
     n_params = student.n_trainable()
-    print(f"arm={args.arm} init={init_mode} trainable params={n_params}", flush=True)
+    print(f"arm={args.arm} init={init_mode} feature={feature_mode} "
+          f"trainable params={n_params}", flush=True)
 
     # ---- test data (data_Ex.mat, t in [0, T_stud], notebook cell-12 protocol) --
     tex = scipy.io.loadmat('data_Ex.mat')
@@ -558,7 +580,7 @@ def main():
         family=args.family, arm=args.arm, seed=args.seed,
         init=init_mode, w_data=w_data, w_kd=w_kd, w_res=w_res,
         lr=lr, niter=niter, kd_labels=args.kd_labels,
-        student_tail=args.student_tail, feature=args.feature,
+        student_tail=args.student_tail, feature=feature_mode,
         kmeans_clusters=args.kmeans_clusters, n_trainable=n_params,
         train_seconds=train_time, zero_shot=zero_shot,
         student=final, teacher=teacher_err,
