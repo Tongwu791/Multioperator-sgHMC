@@ -3,6 +3,12 @@
 本目录内容均为**对照/复核产物**，不属于主流水线（主流水线 = teacher_model.ipynb + student_model_PI_{1,2,3}.ipynb）。
 服务器 scratch 产物保留在 `/home/wutong/Multioperator-sgHMC-run/`，原 notebook / pkl / .mat / 源目录均未改动。
 
+> **状态更新（2026-09 基准修订）**：本目录 §1（PI_3 符号修正）与 §2（教师真实架构 err2）的结论
+> 已合并进主流水线 notebook（见仓库根 README「基准修订记录」）：三本学生的 `loss_mix` 统一为
+> `10*kd+res`、MLP 尾激活包装删除（KD 标签/教师评估用真实架构）、PI_3 三处符号修正。
+> 本目录保留为历史对照记录；`student_model_PI_3_signfix.ipynb` 与 `eval_teacher_err2.py`
+> 不再需要单独执行。配套五臂消融见 `experiments/ablation/`。
+
 ## 1) PI_3 符号修正对照（student_model_PI_3_signfix.ipynb）
 
 - **背景**：事实核验发现 PI_3 学生侧 KD / 残差数据 / 测试喂给教师的特征符号

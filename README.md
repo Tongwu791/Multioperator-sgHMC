@@ -6,6 +6,8 @@
 `teacher_model.ipynb` 训练宽教师（50000 步 MSE）并保存 `teacher_model_params.pkl`；
 `student_model_PI_{1,2,3}.ipynb` 分别对三个方程族做 KMeans(100→50) 压缩 + KD/物理残差微调 +
 t∈[0,0.02] 时间外推评估（含已知旧签名报错单元，见下）。
+**基准修订（2026-09）**：三本学生 notebook 已统一为审查后口径（见「基准修订记录」一节），
+本仓库当前版本为基线代码态（输出已清空），需在服务器重新执行刷新结果。
 
 ## 权威运行环境（与 notebook `language_info` 一致，勿用旧文档的 3.10.12）
 
@@ -75,7 +77,28 @@ done
 - 各 student：cell 14 —— `AttributeError: 'Student_model' object has no attribute 'w'`；
   cell 17 —— `AttributeError: ... has no attribute 'mean_grad_log'`
 - 教师域内 [0,0.01] 相对误差（同口径，可由独立脚本复算）：u_1 ≈ 0.44%、
-  u_2 ≈ 1.20%、u_3 ≈ 0.59%；时间外推 [0,0.02] 下学生远优于教师（结果见各 notebook cell 12 输出）。
+  u_2 ≈ 1.20%、u_3 ≈ 0.59%；时间外推 [0,0.02] 下学生远优于教师（结果见各 notebook cell 12 输出，
+  **基准修订后需重新执行**）。
+
+## 基准修订记录（2026-09，代码审查结论落地）
+
+三本学生 notebook 统一做以下修正，作为后续消融/评估的**基准模型**：
+
+1. **统一混合损失**：PI_1 的 `loss_mix` 此前被注释为 res-only（`return loss_res_value`），
+   现与 PI_2/PI_3 统一为 `return 10*loss_kd_value + loss_res_value`。
+2. **去除 MLP 尾激活包装污染**：学生 notebook 内的 `MLP` 末层多一个 `activation(outputs)`，
+   使重建教师（KD 标签生成、cell12 教师 err2）与真实教师架构不一致（该包装使教师 [0,0.02]
+   误差虚高约 3 倍，见 `experiments/README.md` §2）。现已删除尾激活，`MLP` 与
+   `teacher_model.ipynb` 逐字一致：KD 标签与教师评估均来自教师真实架构，
+   且 KMeans 压缩后的学生零样本输出与压缩教师严格一致（同一 apply 语义）。
+3. **PI_3 符号修正**（同 `experiments/student_model_PI_3_signfix.ipynb`，3 处）：
+   KD 数据生成、残差数据生成、外推评估中的 `f = +u0(1-u0)` 全部改为教师族-3 训练符号
+   `f = -u0(1-u0)`。
+
+影响：三本学生 notebook 的 cell12 结果将与历史执行输出不同（历史值：PI_1 0.0181 /
+PI_2 0.0480 / PI_3 0.0281→signfix 0.0225，系旧口径产出，保留于 `results/run_all.*` 与
+`experiments/README.md` 供对照）。重新执行后请以新输出为准并回写本节。
+配套消融实验（clustering 初始化 × data × physics × KD 五臂）见 `experiments/ablation/`。
 
 ## 结果拉回与提交
 
