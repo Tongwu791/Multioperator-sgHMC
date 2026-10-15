@@ -27,8 +27,12 @@ Ground-truth PDEs (x in [0,2], u(x,0) = u_init(x;w), u(0,t)=u(2,t)=1, hard-const
   m=3: u_t - u_xx - f_3(u) = sin(x) f_3(u) = -u(1-u)   (signfix convention, cf. experiments/README.md)
 
 Time domains (match the notebooks): T_teacher = 0.01 (teacher data / KD supervision),
-T_stud = 0.02 (physics collocation and evaluation). All arms share the frozen teacher
-feature net by default so that init / physics / KD are the only varying factors.
+T_stud = 0.02 (physics collocation and evaluation). Arms 3-5 share the frozen teacher
+feature net; arms 1/2 are standard single-operator DeepONets.
+
+Baseline v2 defaults (2026-10): every student is tail-none (the KMeans-compressed
+initialization is applied faithfully -- no tail-tanh wrapper) and every arm trains
+with lr 1e-3. Legacy behavior: --student-tail tanh.
 
 Run on the server inside the repo root (next to diffusion.mat, data_Ex.mat,
 teacher_model_params.pkl), environment myjax, e.g.:
@@ -241,7 +245,7 @@ class StudentModel:
     STUDENT_TRUNK_LAYERS = [2, 50, 50, 50, 50, 50, 50, 100]
 
     def __init__(self, teacher, w_data=0., w_kd=0., w_res=0.,
-                 lr=1e-4, student_tail=True, feature_mode='frozen-teacher'):
+                 lr=1e-3, student_tail=False, feature_mode='frozen-teacher'):
         self.w_data, self.w_kd, self.w_res = float(w_data), float(w_kd), float(w_res)
         assert feature_mode in ('none', 'frozen-teacher')
         self.feature_mode = feature_mode
@@ -442,11 +446,13 @@ def evaluate_operator(op_net, params, u_test, w_test, family,
 # --------------------------------------------------------------------------
 ARM_PRESETS = {
     #            init      feature             w_data w_kd  w_res  lr      niter
+    # 2026-10 v2 defaults: ALL students tail-none (faithful KMeans init) and a
+    # unified lr of 1e-3 across every arm (teacher/scratch/micro-tune alike).
     1: dict(init='random',  feature='none',           w_data=10., w_kd=0.,  w_res=0., lr=1e-3, niter=50000),
     2: dict(init='random',  feature='none',           w_data=10., w_kd=0.,  w_res=1., lr=1e-3, niter=50000),
-    3: dict(init='cluster', feature='frozen-teacher', w_data=10., w_kd=0.,  w_res=1., lr=1e-4, niter=5000),
-    4: dict(init='cluster', feature='frozen-teacher', w_data=10., w_kd=10., w_res=0., lr=1e-4, niter=5000),
-    5: dict(init='cluster', feature='frozen-teacher', w_data=10., w_kd=10., w_res=1., lr=1e-4, niter=5000),
+    3: dict(init='cluster', feature='frozen-teacher', w_data=10., w_kd=0.,  w_res=1., lr=1e-3, niter=5000),
+    4: dict(init='cluster', feature='frozen-teacher', w_data=10., w_kd=10., w_res=0., lr=1e-3, niter=5000),
+    5: dict(init='cluster', feature='frozen-teacher', w_data=10., w_kd=10., w_res=1., lr=1e-3, niter=5000),
 }
 
 
@@ -465,8 +471,10 @@ def main():
     ap.add_argument('--kd-labels', choices=['true', 'wrapped'], default='true',
                     help="teacher used for KD labels: true architecture (no tail tanh) "
                          "or the tail-tanh-wrapped rebuild of the student notebooks")
-    ap.add_argument('--student-tail', choices=['tanh', 'none'], default='tanh',
-                    help='student MLP tail activation (notebooks: tanh)')
+    ap.add_argument('--student-tail', choices=['tanh', 'none'], default='none',
+                    help='student MLP tail activation; default none (baseline v2: '
+                         'faithful KMeans initialization, no tail-tanh wrapper; '
+                         "'tanh' reproduces the legacy shipped architecture)")
     ap.add_argument('--feature', choices=['none', 'frozen-teacher'], default=None,
                     help="default: arm preset. Arms 1/2 use 'none' = standard single-operator "
                          "DeepONet (branch+trunk, no feature net, zero teacher knowledge); "
