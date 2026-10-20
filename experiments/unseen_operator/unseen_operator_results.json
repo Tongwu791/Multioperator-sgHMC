@@ -1,0 +1,40 @@
+{
+  "results": {
+    "fam1_proper": {
+      "full": 0.08410495381857316,
+      "in_domain": 0.0025098808207347904,
+      "extrapolation": 0.12209937869637598
+    },
+    "fam2_proper": {
+      "full": 0.08007805020175209,
+      "in_domain": 0.0032240664826597076,
+      "extrapolation": 0.11296764515037395
+    },
+    "fam3_proper": {
+      "full": 0.08529116400141558,
+      "in_domain": 0.0025806481410003083,
+      "extrapolation": 0.12459240487661638
+    },
+    "fam4_g4": {
+      "full": 0.15437955680230533,
+      "in_domain": 0.04715077083219039,
+      "extrapolation": 0.219613679827606
+    },
+    "fam4_via_g1": {
+      "full": 0.08490035224524145,
+      "in_domain": 0.004799994594838833,
+      "extrapolation": 0.12359154478940967
+    },
+    "fam4_via_g2": {
+      "full": 0.11185093894327185,
+      "in_domain": 0.039456087215421105,
+      "extrapolation": 0.15704610226833654
+    },
+    "fam4_via_g3": {
+      "full": 0.08648273883306513,
+      "in_domain": 0.005656521041405346,
+      "extrapolation": 0.12584196703061354
+    }
+  },
+  "steps_note": "teacher 50k steps, families 1-3, first 300 samples, 18x41 crop on [0,0.01]; test = last 50, full grid"
+}
