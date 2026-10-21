@@ -95,10 +95,18 @@ L_data：族-4 前 300 样本裁剪 18×41（精确求解器标签）；L_phys�
 4. 附带：`teacher_u` 的 KMeans 零样本 0.433（旧教师为 1.01–1.12）——统一 sin(x) 源项使三族
    更相似、网络更冗余，压缩损伤几乎减半；但仍不足以零样本直接用，微调必要。
 
+## 6. 复现
+
 ```bash
 cd ~/Multioperator-sgHMC-run            # 含 data_Ex_u.mat（只读复制）
 cp ~/ML/HBC-diffusion-reaction/data_Ex_u.mat ./
 PY=/home/wutong/.conda/envs/myjax/bin/python
 $PY experiments/unseen_operator/teacher_u.py --mode train --gpu 0   # 50k 步 ~2 min
-$PY experiments/unseen_operator/teacher_u.py --mode eval   --gpu 0   # 结果表 + json
+$PY experiments/unseen_operator/teacher_u.py --mode eval   --gpu 0   # 教师七组评估
+# 族-4 学生（KD 与否 × 两 lr，共 8 run）：
+for kd in 1 0; do for seed in 0 1 2; do
+  $PY experiments/unseen_operator/student_u4.py --kd $kd --lr 1e-3 --seed $seed --gpu 0
+done; done
+$PY experiments/unseen_operator/student_u4.py --kd 1 --lr 1e-4 --seed 0 --gpu 1
+$PY experiments/unseen_operator/student_u4.py --kd 0 --lr 1e-4 --seed 0 --gpu 1
 ```
