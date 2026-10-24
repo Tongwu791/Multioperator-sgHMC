@@ -101,12 +101,12 @@ def make_figure(tag, arm, student, teacher, t_params, u_blk, w_blk, ab, ref_json
     plt.subplot(2, 3, 2)
     plt.pcolor(TT, XX, t_pred, cmap='viridis')
     plt.xlabel('$t$'); plt.ylabel('$x$')
-    plt.title('$u_{teacher}$ (rel err = %.3f)' % err_t)
+    plt.title('$u_{teacher}$')
     plt.colorbar()
     plt.subplot(2, 3, 3)
     plt.pcolor(TT, XX, s_pred, cmap='viridis')
     plt.xlabel('$t$'); plt.ylabel('$x$')
-    plt.title('$u_{student}$ (rel err = %.3f)' % err_s)
+    plt.title('$u_{student}$')
     plt.colorbar()
     plt.subplot(2, 3, 5)
     plt.pcolormesh(TT, XX, onp.abs(u_true - t_pred), cmap='viridis')
@@ -119,12 +119,6 @@ def make_figure(tag, arm, student, teacher, t_params, u_blk, w_blk, ab, ref_json
     plt.title('$|u_{true}-u_{student}|$ (rel = %.1f%%)' % (100 * err_s))
     plt.colorbar()
 
-    preset = ARM_PRESETS[arm]
-    mode = 'data+KD+phys' if preset['w_data'] > 0 else 'KD+phys (no data)'
-    fig.suptitle('%s  |  far point $(\\alpha,\\beta)=(%.3f,%.3f)$  |  init=%s, %s, seed 0, %d steps  |  '
-                 'mean rel err (eval set): %.4f'
-                 % (tag, ab[0], ab[1], preset['init'], mode, preset['niter'],
-                    ref_json['student']['full']), fontsize=14)
     out = os.path.join(FIG_DIR, 'fig_%s_far.png' % tag.lower())
     fig.savefig(out, dpi=80, bbox_inches='tight')
     plt.close(fig)
