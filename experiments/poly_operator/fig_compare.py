@@ -4,12 +4,14 @@
 Comparison figures in the Diffusion_1.png style (notebook cell-12 layout):
 top row  : u_true | u_teacher | u_student
 bottom   : (empty) | |u_true - u_teacher| | |u_true - u_student|
-viridis + per-panel colorbar, t on x-axis, x on y-axis.
+viridis + per-panel colorbar, t on x-axis, x on y-axis; rel error shown
+only in the two error-panel titles.
 
-One figure for v5 (cluster + data + KD + phys) and one for E4 (random + KD +
-phys, no data), both at the far parameter (alpha,beta)=far_pts[1], seed 0.
-Students are re-trained deterministically (same seeds/keys as the recorded
-runs) and cross-checked against the saved JSON metrics.
+Figures for v5 (cluster + data + KD + phys), E1 (cluster + KD + phys, no
+data) and E4 (random + KD + phys, no data), all at the far parameter
+(alpha,beta)=far_pts[1], seed 0. Students are re-trained deterministically
+(same seeds/keys as the recorded runs) and cross-checked against the saved
+JSON metrics.
 
 Usage: python experiments/poly_operator/fig_compare.py --gpu 0
 """
@@ -144,6 +146,7 @@ def main():
     w_far = w_te[500:550]
 
     for tag, arm, json_name in (('v5', 5, 'student_poly_far_arm5_seed0.json'),
+                                ('E1', 6, 'student_poly_far_e1_seed0.json'),
                                 ('E4', 9, 'student_poly_far_e4_seed0.json')):
         with open(os.path.join(OUT_DIR, json_name)) as fh:
             ref = json.load(fh)
