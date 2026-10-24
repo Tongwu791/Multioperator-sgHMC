@@ -65,11 +65,19 @@ STUDENT_BRANCH_LAYERS = [M_SENSORS, 50, 50, 50, 50, 50, 100, 100]
 STUDENT_TRUNK_LAYERS = [2, 50, 50, 50, 50, 50, 50, 100]
 
 ARM_PRESETS = {
+    # standard five-arm ablation (v1-v5)
     1: dict(init='random',  feature='none',           w_data=10., w_kd=0.,  w_res=0., lr=1e-3, niter=50000),
     2: dict(init='random',  feature='none',           w_data=10., w_kd=0.,  w_res=1., lr=1e-3, niter=50000),
     3: dict(init='cluster', feature='frozen-teacher', w_data=10., w_kd=0.,  w_res=1., lr=1e-3, niter=5000),
     4: dict(init='cluster', feature='frozen-teacher', w_data=10., w_kd=10., w_res=0., lr=1e-3, niter=5000),
     5: dict(init='cluster', feature='frozen-teacher', w_data=10., w_kd=10., w_res=1., lr=1e-3, niter=5000),
+    # far-parameter extrapolation suite (E1-E4): NO real solver data at the far
+    # point -- supervision is teacher KD labels on [0,0.01] and/or physics on
+    # [0,0.02] only; teacher itself was trained on the 9 grid params exclusively
+    6: dict(init='cluster', feature='frozen-teacher', w_data=0.,  w_kd=10., w_res=1., lr=1e-3, niter=5000),  # E1 KD+Phys
+    7: dict(init='cluster', feature='frozen-teacher', w_data=0.,  w_kd=0.,  w_res=1., lr=1e-3, niter=5000),  # E2 Phys
+    8: dict(init='cluster', feature='frozen-teacher', w_data=0.,  w_kd=10., w_res=0., lr=1e-3, niter=5000),  # E3 KD
+    9: dict(init='random',  feature='none',           w_data=0.,  w_kd=10., w_res=1., lr=1e-3, niter=5000),  # E4 KD+Phys random
 }
 
 
@@ -349,7 +357,7 @@ def evaluate(op_net, params, u_blk, w_blk, ab, k_split=136):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--case', choices=['grid', 'far'], required=True)
-    ap.add_argument('--arm', type=int, choices=[1, 2, 3, 4, 5], required=True)
+    ap.add_argument('--arm', type=int, choices=[1, 2, 3, 4, 5, 6, 7, 8, 9], required=True)
     ap.add_argument('--seed', type=int, default=0)
     ap.add_argument('--gpu', type=int, default=0)
     ap.add_argument('--lr', type=float, default=None)
@@ -391,10 +399,12 @@ def main():
     ab = (alpha, beta)
     print(f"case={args.case} {data_desc}", flush=True)
 
-    ab_d, u_d, y_d, s_d, w_d = crop_rows(u_tr_blk, w_tr, ab)
-    bs = min(20000, u_d.shape[0])            # small far-case dataset (<20k rows)
-    datasets = {'data': DataGenerator(ab_d, u_d, y_d, s_d, w_d, bs,
-                                      random.PRNGKey(6666 + args.seed))}
+    datasets = {}
+    if preset['w_data'] > 0:
+        ab_d, u_d, y_d, s_d, w_d = crop_rows(u_tr_blk, w_tr, ab)
+        bs = min(20000, u_d.shape[0])            # small far-case dataset (<20k rows)
+        datasets['data'] = DataGenerator(ab_d, u_d, y_d, s_d, w_d, bs,
+                                         random.PRNGKey(6666 + args.seed))
     if preset['w_kd'] > 0:
         ab_k, u_k, y_k, s_k, w_k = build_kd_rows(teacher, t_params, ab)
         datasets['kd'] = DataGenerator(ab_k, u_k, y_k, s_k, w_k, 20000,
@@ -416,7 +426,14 @@ def main():
 
     secs = student.train(datasets, niter)
     final = evaluate(student.operator_net, student.get_params(student.opt_state), u_eval, w_eval, ab)
-    print(f"student err: {final}  ({secs:.0f}s)", flush=True)
+    print(f"student err (held-out eval): {final}  ({secs:.0f}s)", flush=True)
+
+    # data-less arms never touch far-point solver data -> all 50 ICs are valid eval
+    final_all50 = None
+    if preset['w_data'] == 0 and args.case == 'far':
+        final_all50 = evaluate(student.operator_net, student.get_params(student.opt_state),
+                               u_far, w_far, ab)
+        print(f"student err (all 50 far ICs): {final_all50}", flush=True)
 
     tag = args.tag or f"poly_{args.case}_arm{args.arm}_seed{args.seed}"
     with open(os.path.join(OUT_DIR, f'student_{tag}.json'), 'w') as fh:
@@ -425,6 +442,7 @@ def main():
                        w_data=preset['w_data'], w_kd=preset['w_kd'], w_res=preset['w_res'],
                        data_desc=data_desc, n_trainable=student.n_trainable(),
                        train_seconds=secs, zero_shot=zero_shot, student=final,
+                       student_all50=final_all50,
                        loss_log={k: v for k, v in student.loss_log.items() if v}), fh, indent=2)
     print(f"saved -> student_{tag}.json", flush=True)
 
