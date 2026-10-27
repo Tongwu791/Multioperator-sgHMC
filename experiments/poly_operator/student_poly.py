@@ -364,6 +364,10 @@ def main():
     ap.add_argument('--gpu', type=int, default=0)
     ap.add_argument('--lr', type=float, default=None)
     ap.add_argument('--niter', type=int, default=None)
+    ap.add_argument('--phase-kd', type=int, default=0,
+                    help='if >0 (KD arms only): first run this many steps of PURE KD '
+                         'finetuning, then --niter steps of the arm normal training '
+                         '(curriculum protocol: 5k + 5k = 10k total)')
     ap.add_argument('--tag', type=str, default='')
     args = ap.parse_args()
 
@@ -439,7 +443,16 @@ def main():
         zero_shot = evaluate(student.operator_net, student.get_params(student.opt_state), u_eval, w_eval, ab)
         print(f"zero-shot: {zero_shot}", flush=True)
 
-    secs = student.train(datasets, niter)
+    secs = 0.0
+    if args.phase_kd > 0:
+        assert preset['w_kd'] > 0, "--phase-kd requires a KD arm"
+        print(f"phase 1: {args.phase_kd} steps of pure KD finetuning", flush=True)
+        saved = (student.w_data, student.w_res)
+        student.w_data, student.w_res = 0.0, 0.0           # pure KD active
+        secs += student.train({'kd': datasets['kd']}, args.phase_kd)
+        student.w_data, student.w_res = saved              # restore arm weights
+        print(f"phase 2: {niter} steps of the arm training ({init_mode}, w={preset['w_data']}/{preset['w_kd']}/{preset['w_res']})", flush=True)
+    secs += student.train(datasets, niter)
     final = evaluate(student.operator_net, student.get_params(student.opt_state), u_eval, w_eval, ab)
     print(f"student err (held-out eval): {final}  ({secs:.0f}s)", flush=True)
 
@@ -454,6 +467,7 @@ def main():
     with open(os.path.join(OUT_DIR, f'student_{tag}.json'), 'w') as fh:
         json.dump(dict(case=args.case, alpha=alpha, beta=beta, arm=args.arm, seed=args.seed,
                        init=init_mode, feature=feature_mode, lr=lr, niter=niter,
+                       phase_kd=args.phase_kd,
                        w_data=preset['w_data'], w_kd=preset['w_kd'], w_res=preset['w_res'],
                        data_desc=data_desc, n_trainable=student.n_trainable(),
                        train_seconds=secs, zero_shot=zero_shot, student=final,
