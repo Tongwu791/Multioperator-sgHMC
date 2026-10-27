@@ -356,7 +356,9 @@ def evaluate(op_net, params, u_blk, w_blk, ab, k_split=136):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--case', choices=['grid', 'far'], required=True)
+    ap.add_argument('--case', required=True,
+                    help="grid|far (legacy: block 0 / far point 1) | g0..g8 (9 seen combos) "
+                         "| f0..f3 (4 far points)")
     ap.add_argument('--arm', type=int, choices=[1, 2, 3, 4, 5, 6, 7, 8, 9], required=True)
     ap.add_argument('--seed', type=int, default=0)
     ap.add_argument('--gpu', type=int, default=0)
@@ -381,21 +383,34 @@ def main():
     u_te = onp.asarray(te['u'])
     w_te = onp.asarray(te['w'])
     far_pts = onp.asarray(te['far_pts'])
+    grid_pts = onp.asarray(te['grid_pts'])
 
     if args.case == 'grid':
-        alpha, beta = -1.0, -1.0                                   # grid block 0
-        u_tr_blk = onp.asarray(tr['u'])[0:100]                     # (100,18,41)
-        w_tr = onp.asarray(tr['w'])[0:100]
-        u_eval, w_eval = u_te[0:50], w_te[0:50]                    # part1 block 0
-        data_desc = 'grid(-1,-1): 100 train ICs; eval 50 new ICs'
+        grid_k, far_j = 0, None
+    elif args.case == 'far':
+        grid_k, far_j = None, 1
+    elif args.case[0] == 'g' and args.case[1:].isdigit() and 0 <= int(args.case[1:]) <= 8:
+        grid_k, far_j = int(args.case[1:]), None
+    elif args.case[0] == 'f' and args.case[1:].isdigit() and 0 <= int(args.case[1:]) <= 3:
+        grid_k, far_j = None, int(args.case[1:])
     else:
-        alpha, beta = (float(far_pts[1][0]), float(far_pts[1][1]))  # far point #2
-        blk = slice(450 + 50, 450 + 100)                            # part2 block 1
+        ap.error("invalid --case (use grid|far|g0..g8|f0..f3)")
+
+    if grid_k is not None:
+        alpha, beta = float(grid_pts[grid_k][0]), float(grid_pts[grid_k][1])
+        u_tr_blk = onp.asarray(tr['u'])[grid_k * 100:(grid_k + 1) * 100]   # (100,18,41)
+        w_tr = onp.asarray(tr['w'])[grid_k * 100:(grid_k + 1) * 100]
+        u_eval, w_eval = u_te[grid_k * 50:(grid_k + 1) * 50], w_te[grid_k * 50:(grid_k + 1) * 50]
+        data_desc = f'grid#{grid_k} (a={alpha:+g},b={beta:+g}): 100 train ICs; eval 50 new ICs'
+    else:
+        alpha, beta = (float(far_pts[far_j][0]), float(far_pts[far_j][1]))
+        blk = slice(450 + far_j * 50, 450 + (far_j + 1) * 50)
         u_far = u_te[blk]
         w_far = w_te[blk]
-        u_tr_blk, w_tr = crop_dense(u_far[:25]), w_far[:25]         # train on first 25
-        u_eval, w_eval = u_far[25:], w_far[25:]                     # eval on last 25
-        data_desc = f'far({alpha:+.3f},{beta:+.3f}): 25 train ICs (cropped); eval 25 held-out'
+        u_tr_blk, w_tr = crop_dense(u_far[:25]), w_far[:25]                 # train on first 25
+        u_eval, w_eval = u_far[25:], w_far[25:]                             # eval on last 25
+        data_desc = (f'far#{far_j} ({alpha:+.3f},{beta:+.3f}): 25 train ICs (cropped); '
+                     f'eval 25 held-out')
     ab = (alpha, beta)
     print(f"case={args.case} {data_desc}", flush=True)
 
@@ -430,7 +445,7 @@ def main():
 
     # data-less arms never touch far-point solver data -> all 50 ICs are valid eval
     final_all50 = None
-    if preset['w_data'] == 0 and args.case == 'far':
+    if preset['w_data'] == 0 and (args.case == 'far' or (args.case[0] == 'f' and args.case[1:].isdigit())):
         final_all50 = evaluate(student.operator_net, student.get_params(student.opt_state),
                                u_far, w_far, ab)
         print(f"student err (all 50 far ICs): {final_all50}", flush=True)
