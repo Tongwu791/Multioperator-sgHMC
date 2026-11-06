@@ -1,58 +1,73 @@
-# experiments/demo — 展示级 demo（student_PI_1 的贝叶斯 UQ）
+# experiments/demo — 展示级 demo（student_PI_1 与 poly 两个口径的贝叶斯 UQ）
 
-两个自包含、逐段中文注释的最小演示（模型/数据/KMeans 压缩与主流水线
-`student_model_PI_1.ipynb` 逐字一致；能量函数与 `experiments/uq/` 同族）：
+两组自包含、逐段中文注释的最小演示：
 
-| 脚本 | 方法 | 一句话 | 对应生产实现 |
-|---|---|---|---|
-| `sgld_demo_pi1.py` | pSGLD（预条件随机梯度朗之万） | 小批量梯度 + RMSProp 预条件 + 注入噪声，直接在 45,500 维参数空间采样后验 | phase2_pi1.py（sgHMC 家族） |
-| `subspace_hmc_demo_pi1.py` | 子空间 HMC | SGD 轨迹快照 → PCA 白化基 → 10 维子空间内精确 HMC → UQ | sub_snap.py + sub_hmc.py |
+## A 组 · poly 新口径（基于 `poly_operator/RESULTS_5K_LR4.md`，2026-10-27）
 
-运行（服务器仓库根目录，需 `teacher_model_params.pkl` 与 `data_Ex.mat`）：
+| 脚本 | 方法 | 一句话 |
+|---|---|---|
+| `sgld_demo_poly.py` | pSGLD | 在 teacher_poly 学生（feature 输入 = (α,β)∈R²）的 45,500 维参数空间采样 |
+| `subspace_hmc_demo_poly.py` | 子空间 HMC | 快照→PCA 白化基→k=10 子空间精确 HMC→UQ |
+
+**与旧版（B 组）的关键差异**：
+1. **Feature 网输入**：41 维函数采样 → **(α,β) 二元组**（PDE：u_t−u_xx+αu²+βu=sin x，残差目标 eˣ→**sin x**）；
+2. **教师**：`teacher_poly_params.pkl`（9 参数网格训练；demo 固定 seen 参数 (−1,−1)）；
+3. **数据集**：`data_test_poly.mat`（评估用 part1 块 0 的 50 个新初值，273×161 网格）；
+4. **学习率**：MAP 预热与快照统一 **lr=1e-4**——RESULTS_5K_LR4 §3 的结论（聚类初始化臂在 1e-4 最优；从零臂才需 1e-3，而 demo 学生正是 KMeans 聚类初始化）；
+5. **σ_k²/σ_r² 噪声底**：旧版写死（1e-2/1e²，旧族尺度）→ **MAP 处运行时标定**（phase2_pi1 做法，自动适配新数据）。
+
+**实测结果（服务器 RTX 4090）**：
+
+| 方法 | relL2（后验均值） | in/bound/extrap PICP90 | mean_sd in→extrap | 结论 |
+|---|---|---|---|---|
+| pSGLD（全参数空间） | 4.79 | 0.912/0.857/0.774 | 1.67 → 5.41 | 严重过度扩散：区间宽到覆盖一切但均值失真（σ_r² 标定高达 9.9e3 → 物理似然极弱） |
+| **子空间 HMC（k=10）** | **0.23** | 0.586/0.937/0.859 | 0.09 → 0.32 | 受控：不确定性随外推增长；扫描在 dt=0.50 捕获 |dH|=3.3e11 的近发散 → 取 0.30 |
+
+运行（需 `teacher_poly_params.pkl` 与 `data_test_poly.mat` 于运行目录）：
+
+```bash
+python experiments/demo/sgld_demo_poly.py --gpu 0          # ~1 min
+python experiments/demo/subspace_hmc_demo_poly.py --gpu 1  # ~2 min
+```
+
+## B 组 · 旧 student_PI_1 口径（历史对照，2026-10-27 首版）
+
+| 脚本 | 方法 | 对应生产实现 |
+|---|---|---|
+| `sgld_demo_pi1.py` | pSGLD（预条件随机梯度朗之万） | phase2_pi1.py（sgHMC 家族） |
+| `subspace_hmc_demo_pi1.py` | 子空间 HMC | sub_snap.py + sub_hmc.py |
+
+运行（需 `teacher_model_params.pkl` 与 `data_Ex.mat`）：
 
 ```bash
 python experiments/demo/sgld_demo_pi1.py --gpu 0            # ~2 min
 python experiments/demo/subspace_hmc_demo_pi1.py --gpu 1    # ~3 min
 ```
 
-**独立运行目录最小文件集**（两个 demo 完全自包含，无需仓库其余代码；2026-10-27 已在
-服务器 `~/sgHMC-demo-run/` 全新目录验证跑通，SGLD 92s / SubHMC 160s，结果与仓库内运行一致）：
+| 方法（PI_1 口径实测） | in PICP90 | bound PICP90 | extrap PICP90 | mean_sd in→extrap |
+|---|---|---|---|---|
+| pSGLD | 0.053 | 0.053 | 0.044 | 0.0036 → 0.0183 |
+| **子空间 HMC（k=10）** | **0.836** | **0.943** | **0.956** | 0.0518 → 0.1093 |
+
+**独立运行目录最小文件集**（任一口径均自包含；poly 版已在服务器全新目录验证）：
 
 ```
 <run_dir>/
-├── teacher_model_params.pkl        # 教师权重（764KB，随仓库分发）
-├── data_Ex.mat                     # 测试数据（296MB，只读复制自源目录，不入 git）
-└── experiments/demo/
-    ├── sgld_demo_pi1.py
-    ├── subspace_hmc_demo_pi1.py
-    └── out/                        # 输出目录（自动创建）
+├── teacher_poly_params.pkl / teacher_model_params.pkl   # 对应口径的教师权重
+├── data_test_poly.mat / data_Ex.mat                     # 对应口径的测试数据（只读复制，不入 git）
+└── experiments/demo/{对应 py 文件} + out/
 ```
 
 输出到 `experiments/demo/out/`：分带 PICP90/95（in/boundary/extrap）、后验均值 relL2、
 σ(t)@x=1 剖面图与 npz 产物。
 
-## 实测 demo 结果（2026-10-27 运行，RTX 4090）
-
-| 方法 | in PICP90 | bound PICP90 | extrap PICP90 | mean_sd (in→extrap) | 结论 |
-|---|---|---|---|---|---|
-| pSGLD（全参数空间） | 0.053 | 0.053 | 0.044 | 0.0036 → 0.0183 | 严重欠覆盖（区间太窄） |
-| **子空间 HMC（k=10）** | **0.836** | **0.943** | **0.956** | 0.0518 → 0.1093 | 校准良好，不确定性随外推增长 |
-
-两条方法学细节在 demo 输出里可见（脚本注释有完整解释）：
-- 子空间 HMC 的**稳定性扫描**实测：dt=0.05/0.10 稳定（接受 1.00/0.95），dt=0.20 崩
-  （max|dH|=54）→ 取 DT_MAX=0.10；链零发散、接受率 1.00——这正是生产版 sub_hmc.py
-  在 RUN-1 丢链后加扫描的原因。
-- pSGLD 即使带 RMSProp 预条件与梯度裁剪（GCAP=300，对齐 phase2），45,500 维上仍难以
-  在 demo 预算内覆盖后验宽度——与 README 记载的全参数空间深采样不混合（R-hat>3）一致，
-  是仓库转向 deep ensemble / 子空间方法的动因。
-
-**方法要点（论文/展示口径）**：
-- 共同的能量（负对数后验）：U = E_kd/(2σ_k²) + 0.1·E_res/(2σ_r²) + 先验；
-  σ_k²=1e-2、σ_r²=1e2 为仓库实测噪声底。SGLD 用收缩先验（λ_c‖θ−θ_MAP‖²），
-  子空间版用白化坐标下的 z~N(0,I)（二者角色相同）。
-- pSGLD：x ← x − ε·(M⊙g) + √(2εM)·η，M=1/(√v+ε) 为 RMSProp 对角预条件；ε 多项式衰减。
-- 子空间 HMC：θ = θ_MAP + P_w z，P_w = V_k√λ_k（快照 PCA 白化基）；
-  leapfrog 辛积分 + Metropolis 接受；dt 由稳定性扫描确定（生产版另加 dual-averaging
-  与异常防护）；全批精确梯度，每次提议 L+1 次梯度。
-- 仓库实证背景：全参数空间深采样不混合（R-hat>3，README），子空间把维度 45500→10
-  后链诊断通过（experiments/uq/ 的 PASS 记录）——demo 保留了这一对照的完整代码路径。
+**方法学细节（脚本注释有完整解释）**：
+- 稳定性扫描的作用在两个口径下均被实测验证：PI_1 版 dt=0.20 即崩（max|dH|=54）；
+  poly 版 dt≤0.30 稳定、dt=0.50 出现 |dH|=3.3e11 的近发散——扫描按设计兜底。
+- pSGLD 在两个口径下都失败但形态不同：PI_1 版**欠覆盖**（sd≈0，噪声注入不足）、
+  poly 版**过度扩散**（σ_r² 标定到 9.9e3 → 物理似然极弱，链漂进平坦区，relL2=4.79）
+  ——两种失败共同印证全参数空间朗之万不可控（README R-hat>3 实证），子空间是正解。
+- 共同能量：U = E_kd/(2σ_k²) + 0.1·E_res/(2σ_r²) + 先验；SGLD 用收缩先验
+  （λ_c‖θ−θ_MAP‖²），子空间版用白化先验 z~N(0,I)（角色等价）。
+- pSGLD：x ← x − ε·(M⊙g) + √(2εM)·η（RMSProp 对角预条件 M=1/(√v+ε)，GCAP=300 裁剪）。
+- 子空间 HMC：θ = θ_MAP + P_w z，P_w = V_k√λ_k；leapfrog + Metropolis；dt 由扫描确定。
