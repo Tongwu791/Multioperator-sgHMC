@@ -15,6 +15,19 @@ python experiments/demo/sgld_demo_pi1.py --gpu 0            # ~2 min
 python experiments/demo/subspace_hmc_demo_pi1.py --gpu 1    # ~3 min
 ```
 
+**独立运行目录最小文件集**（两个 demo 完全自包含，无需仓库其余代码；2026-10-27 已在
+服务器 `~/sgHMC-demo-run/` 全新目录验证跑通，SGLD 92s / SubHMC 160s，结果与仓库内运行一致）：
+
+```
+<run_dir>/
+├── teacher_model_params.pkl        # 教师权重（764KB，随仓库分发）
+├── data_Ex.mat                     # 测试数据（296MB，只读复制自源目录，不入 git）
+└── experiments/demo/
+    ├── sgld_demo_pi1.py
+    ├── subspace_hmc_demo_pi1.py
+    └── out/                        # 输出目录（自动创建）
+```
+
 输出到 `experiments/demo/out/`：分带 PICP90/95（in/boundary/extrap）、后验均值 relL2、
 σ(t)@x=1 剖面图与 npz 产物。
 
