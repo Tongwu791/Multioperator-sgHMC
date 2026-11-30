@@ -105,3 +105,24 @@ PI_2 0.0480 / PI_3 0.0281→signfix 0.0225，系旧口径产出，保留于 `res
 - 从服务器运行目录拉回**已执行态 notebook**（含图输出）与 `results/` 制品；**不要拉取 `.mat`**。
 - 本仓库 `.gitignore` 忽略 `*.log`；如需提交 `results/run_all.log` 请用 `git add -f`。
 - 图表/日志等运行制品建议放 `results/` 并入库（供复现/汇报）。
+
+## 全参数空间 sgHMC（poly 口径）· SSE 最优方案（新增）
+
+| 文件 | 说明 |
+|---|---|
+| `notebooks/full_sghmc_sse_poly.ipynb` | 固定参数完整方案，无需 argparse，Run All 即可（约 2 分钟，需 GPU） |
+| `experiments/demo/full_sghmc_demo_poly.py` | 命令行版（支持全部超参扫描） |
+| `experiments/demo/fig_fullsghmc_slices_poly.py` | 时间切片 95% CI 展示图 |
+| `experiments/demo/full_sghmc_wd_demo_poly.py` | weight-decay 先验对照版（无 MAP） |
+| `docs/fullsghmc_sse_poly.md` | **参数与算法设计总结**（公式、Fokker–Planck 平稳分布、全部实测对照与踩坑记录） |
+| `assets/teacher_poly_params.pkl` | teacher_poly 教师权重 |
+
+方法要点：KMeans 压缩初始化 → MAP 预热（流水线 E2 配方 `10·MSE_kd+1·MSE_res`，lr=1e-4×5000 步）
+→ 全参数空间 sgHMC（SSE 求和似然 ×N=184500、T=0.01、m=0.9、η=2e-6、V=0.1 固定、GCAP=300、
+λ_c=500 收缩先验锚定 MAP）→ 后验预测 UQ。
+
+实测（RTX 4090，完整数据集 250 KD 种子 / 100k 配点）：MAP relL2=0.0201 →
+sgHMC 后验均值 relL2=0.0211，PICP90 = in 0.911 / bound 0.999 / extrap 0.973。
+
+运行前置：`data_test_poly.mat`（≈296MB，不入库，从 `~/ML/HBC-diffusion-reaction/` 只读复制）与
+`teacher_poly_params.pkl`（仓库 `assets/` 提供）。
