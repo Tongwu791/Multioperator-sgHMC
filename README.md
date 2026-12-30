@@ -126,3 +126,7 @@ sgHMC 后验均值 relL2=0.0211，PICP90 = in 0.911 / bound 0.999 / extrap 0.973
 
 运行前置：`data_test_poly.mat`（≈296MB，不入库，从 `~/ML/HBC-diffusion-reaction/` 只读复制）与
 `teacher_poly_params.pkl`（仓库 `assets/` 提供）。
+
+### 全参数 sgHMC 的配对消融与独立复核
+
+[实验记录与复现入口](experiments/poly_sghmc_review/README.md) 汇总了似然缩放、裁剪精度、移除似然梯度的对照，以及五种方法的时间外推误差和计算代价。该组实验使用独立生成的 50 组新初值，和上面的原始测试集分开报告。
